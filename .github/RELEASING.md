@@ -57,8 +57,9 @@ use `go version -m <binary>` when auditing a downloaded release artifact.
 
 GoReleaser publishes a public release with `make_latest: false`. Installed stable
 clients and CLI entry points that read Latest keep using the previous complete
-version while Desktop artifacts are uploading. Homebrew continues to publish
-normally because CLI archives are already public; container tags are independent.
+version while Desktop artifacts are uploading. This fork publishes no Homebrew
+formula (the upstream tap publish was removed from `.goreleaser.yml`); CLI users
+install from the release archives. Container tags are independent.
 The release page and GitHub notifications can show the new release before promotion.
 
 `.github/workflows/promote-release.yml` is the only entry point for changing
@@ -67,7 +68,7 @@ After the manual macOS release has signed, notarized, verified, and uploaded bot
 architectures, the release-desktop skill dispatches the same workflow:
 
 ```bash
-gh workflow run promote-release.yml --repo multica-ai/multica --ref main -f tag=vX.Y.Z
+gh workflow run promote-release.yml --repo mcjac1024/multica --ref main -f tag=vX.Y.Z
 ```
 
 The workflow uses the reviewed validator from `main`, not executable code from the

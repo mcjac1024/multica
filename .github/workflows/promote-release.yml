@@ -18,15 +18,17 @@ permissions:
 
 jobs:
   promote:
-    if: github.repository == 'multica-ai/multica'
+    if: github.repository == 'mcjac1024/multica'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
       group: promote-stable-release
       cancel-in-progress: false
     steps:
-      # Use the reviewed gate on main, including for retries of older tags.
-      # Never run code from a caller-supplied tag with the write token.
+      # Use the reviewed gate on the fork's main, including for retries of
+      # older tags. Never run code from a caller-supplied tag with the write
+      # token. The fork develops on dev branches, so its main must carry the
+      # gate before a stable promotion is dispatched.
       - uses: actions/checkout@v4.4.0
         with:
           ref: main
@@ -41,5 +43,5 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ inputs.tag }}
-          GH_REPO: multica-ai/multica
+          GH_REPO: mcjac1024/multica
         run: node scripts/promote-release.mjs

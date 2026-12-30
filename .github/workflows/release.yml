@@ -83,12 +83,12 @@ jobs:
 
   release:
     needs: verify
-    # Only run on the canonical upstream repo. Forks don't have the
-    # HOMEBREW_TAP_GITHUB_TOKEN secret and should not be publishing to
-    # `multica-ai/homebrew-tap` anyway. Without this guard, every fork's
-    # tag push fails this job (401 against the upstream tap), which makes
-    # downstream CI go red without affecting the actual artifact pipeline.
-    if: github.repository_owner == 'multica-ai'
+    # Only run on the canonical fork repo. Other forks must not publish
+    # releases from this pipeline; the guard keeps their tag pushes from
+    # going red on a job that is not meant for them. The upstream Homebrew
+    # tap publish was removed from .goreleaser.yml, so no extra secrets
+    # beyond GITHUB_TOKEN are required.
+    if: github.repository_owner == 'mcjac1024'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -116,7 +116,6 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
 
   # Multi-arch images are built natively per platform on dedicated runners
   # (amd64 on ubuntu-latest, arm64 on ubuntu-24.04-arm) and merged into a
@@ -479,7 +478,7 @@ jobs:
   helm-chart:
     # The chart's collab image defaults to the same tag, so it waits for it too.
     needs: [verify, docker-backend-merge, docker-web-merge, docker-collab-merge]
-    if: github.repository_owner == 'multica-ai'
+    if: github.repository_owner == 'mcjac1024'
     runs-on: ubuntu-latest
     concurrency:
       group: release-helm-chart-${{ github.ref }}
