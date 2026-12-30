@@ -14,8 +14,6 @@ export {
 export type {
   ApiClientOptions,
   SessionEndReason,
-  ClientRuntimeSnapshot,
-  ClientUsageRequest,
   RecentDesktopClient,
   RecentDesktopClientsResponse,
 } from "./client";

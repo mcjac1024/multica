@@ -23,7 +23,6 @@ import {
 } from "./session-renewal";
 import type { CoreProviderProps, ClientIdentity } from "./types";
 import type { StorageAdapter } from "../types/storage";
-import { ClientUsageReporter } from "../client-usage";
 import {
   configureShortcutPlatform,
   configureShortcutRuntime,
@@ -201,13 +200,7 @@ export function CoreProvider({
         onLogin={onLogin}
         storage={storage}
         cookieAuth={cookieAuth}
-        identity={identity}
       >
-        {/* Desktop's reporter owns both activity and runtime state so it must
-            be the only writer for that installation. */}
-        {identity?.platform !== "desktop" && (
-          <ClientUsageReporter storage={storage} identity={identity} />
-        )}
         <WSProvider
           wsUrl={wsUrl}
           authStore={authStore}

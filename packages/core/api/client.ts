@@ -729,8 +729,6 @@ import {
   WorkspacePinnedSchema,
   ListMcpCallLogsResponseSchema,
   McpOAuthGrantListSchema,
-  GithubStarCheckResponseSchema,
-  GithubStarActionResponseSchema,
   RecentDesktopClientsResponseSchema,
   type IssueView,
   type IssueViewPreference,
@@ -781,19 +779,6 @@ export interface ApiClientOptions {
    * per window.
    */
   getToken?: () => string | null;
-}
-
-export interface ClientRuntimeSnapshot {
-  probe_result: "success" | "error";
-  runtime_count?: number;
-  provider_summary?: Record<string, number>;
-  online_count?: number;
-  offline_count?: number;
-}
-
-export interface ClientUsageRequest {
-  install_id: string;
-  runtime?: ClientRuntimeSnapshot;
 }
 
 export interface RecentDesktopClient {
@@ -1892,56 +1877,6 @@ export class ApiClient {
     });
   }
 
-  /** Rejects with 409 when the server decides the prompt is not due. */
-  async claimStarPromptShowing(): Promise<User> {
-    const raw = await this.fetch<unknown>("/api/me/star-prompt/claim", { method: "POST" });
-    return parseWithFallback(raw, UserSchema, EMPTY_USER, {
-      endpoint: "POST /api/me/star-prompt/claim",
-    });
-  }
-
-  async markStarPromptStarred(): Promise<User> {
-    const raw = await this.fetch<unknown>("/api/me/star-prompt/starred", { method: "POST" });
-    return parseWithFallback(raw, UserSchema, EMPTY_USER, {
-      endpoint: "POST /api/me/star-prompt/starred",
-    });
-  }
-
-  async dismissStarPrompt(): Promise<User> {
-    const raw = await this.fetch<unknown>("/api/me/star-prompt/dismiss", { method: "POST" });
-    return parseWithFallback(raw, UserSchema, EMPTY_USER, {
-      endpoint: "POST /api/me/star-prompt/dismiss",
-    });
-  }
-
-  async checkGithubStarViaDaemon(): Promise<{
-    status: "starred" | "not_starred" | "unavailable";
-    probe_token?: string;
-  }> {
-    const raw = await this.fetch<unknown>("/api/me/star-prompt/github-star/check", {
-      method: "POST",
-    });
-    return parseWithFallback(
-      raw,
-      GithubStarCheckResponseSchema,
-      { status: "unavailable" },
-      { endpoint: "POST /api/me/star-prompt/github-star/check" },
-    );
-  }
-
-  async starGithubRepoViaDaemon(probeToken: string): Promise<{ ok: boolean }> {
-    const raw = await this.fetch<unknown>("/api/me/star-prompt/github-star/star", {
-      method: "POST",
-      body: JSON.stringify({ probe_token: probeToken }),
-    });
-    return parseWithFallback(
-      raw,
-      GithubStarActionResponseSchema,
-      { ok: false },
-      { endpoint: "POST /api/me/star-prompt/github-star/star" },
-    );
-  }
-
   // Account deletion (MUL-10578). Session-only on the server: a personal
   // access token or an agent task token is refused with 403.
 
@@ -2681,13 +2616,6 @@ export class ApiClient {
     });
     return parseWithFallback(raw, CreateFeedbackResponseSchema, EMPTY_CREATE_FEEDBACK_RESPONSE, {
       endpoint: "POST /api/feedback",
-    });
-  }
-
-  async upsertClientUsage(data: ClientUsageRequest): Promise<void> {
-    await this.fetch("/api/client-usage", {
-      method: "POST",
-      body: JSON.stringify(data),
     });
   }
 

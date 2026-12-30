@@ -71,7 +71,6 @@ function payloadFor(path: string, workspace: string): unknown {
   if (path === "/api/me") return {
     id: "synthetic-user", name: "Synthetic user", email: "synthetic@example.test",
     onboarded_at: stamp, onboarding_questionnaire: { source: "other" },
-    star_prompt_starred_at: stamp,
   };
   if (path === "/api/workspaces") return workspaces;
   if (path === "/api/issues/search") return { issues: [issue(workspace === "synthetic-b" ? "b" : "a")] };

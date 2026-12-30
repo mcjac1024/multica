@@ -82,7 +82,6 @@
     "./telegram": "./telegram/index.ts",
     "./invitations": "./invitations/index.ts",
     "./onboarding": "./onboarding/index.ts",
-    "./star-prompt": "./star-prompt/index.ts",
     "./whats-new": "./whats-new/index.ts",
     "./layout-tour": "./layout-tour/index.ts",
     "./platform": "./platform/index.ts",

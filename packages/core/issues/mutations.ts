@@ -1,4 +1,4 @@
-import { issueBehavesAs, normalizeStatusPatch } from "./status-category";
+import { normalizeStatusPatch } from "./status-category";
 import {
   hashKey,
   useMutation,
@@ -8,7 +8,7 @@ import {
   type QueryKey,
 } from "@tanstack/react-query";
 import { api, ApiError } from "../api";
-import { issueKeys, issueTasksOptions } from "./queries";
+import { issueKeys } from "./queries";
 import {
   agentTaskSnapshotKeys,
   workspaceWorkingAgentsKeys,
@@ -58,8 +58,7 @@ import {
   usePendingCommentsStore,
 } from "./stores/pending-comments-store";
 import { createSafeId } from "../utils";
-import { hasRecordedCleanTask, useStarPromptStore } from "../star-prompt";
-import type { AgentTask, Attachment, InboxItem, Issue, IssueReaction } from "../types";
+import type { Attachment, InboxItem, Issue, IssueReaction } from "../types";
 import type {
   CreateCommentSubIssueManualRequest,
   CreateIssueRequest,
@@ -147,51 +146,6 @@ function refreshAgentRunsAfterDispatch(
 
 function resolveReactionActorId(actorId?: string): string {
   return actorId ?? useAuthStore.getState?.()?.user?.id ?? "";
-}
-
-function findFreshCachedIssueTasks(qc: QueryClient, issueId: string): AgentTask[] | null {
-  for (const key of [
-    issueKeys.tasks(issueId),
-    [...issueKeys.tasks(issueId), "history"] as const,
-  ]) {
-    const state = qc.getQueryState<AgentTask[]>(key);
-    if (state && !state.isInvalidated && Array.isArray(state.data)) {
-      return state.data;
-    }
-  }
-  return null;
-}
-
-/**
- * Only credit a manually completed agent issue toward the star prompt if the
- * issue actually has at least one completed agent run (excluding issues with
- * only cancelled/failed runs or no runs). Already-credited issues short-circuit
- * without refetching so manual Done still deduplicates and enriches copy.
- */
-async function reportVerifiedAgentIssueDone(
-  qc: QueryClient,
-  input: { wsId: string; agentId: string; issueId: string },
-): Promise<void> {
-  const { wsId, agentId, issueId } = input;
-  if (hasRecordedCleanTask(`issue:${issueId}`)) {
-    useStarPromptStore.getState().reportAgentIssueDone({ wsId, agentId, issueId });
-    return;
-  }
-  const cachedTasks = findFreshCachedIssueTasks(qc, issueId);
-  if (cachedTasks !== null) {
-    if (cachedTasks.some((task) => task.status === "completed")) {
-      useStarPromptStore.getState().reportAgentIssueDone({ wsId, agentId, issueId });
-    }
-    return;
-  }
-  try {
-    const tasks = await qc.fetchQuery(issueTasksOptions(issueId));
-    if (Array.isArray(tasks) && tasks.some((task) => task.status === "completed")) {
-      useStarPromptStore.getState().reportAgentIssueDone({ wsId, agentId, issueId });
-    }
-  } catch {
-    // Skip crediting when task history cannot be verified.
-  }
 }
 
 function addCommentReactionToList(
@@ -569,18 +523,6 @@ export function useUpdateIssue() {
       );
       // The server has committed — safe to flush any drift it reported now.
       invalidateStaleListKeys(qc, reconcile.staleKeys);
-      if (
-        vars.status !== undefined &&
-        serverIssue.assignee_type === "agent" &&
-        serverIssue.assignee_id &&
-        issueBehavesAs(serverIssue, "done")
-      ) {
-        void reportVerifiedAgentIssueDone(qc, {
-          wsId,
-          agentId: serverIssue.assignee_id,
-          issueId: serverIssue.id,
-        });
-      }
       const dispatchFieldChanged =
         vars.assignee_id !== undefined ||
         vars.assignee_type !== undefined ||

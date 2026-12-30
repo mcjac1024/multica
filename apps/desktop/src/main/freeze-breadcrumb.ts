@@ -1,20 +1,15 @@
 import { writeFileSync, readFileSync, rmSync } from "node:fs";
 import type { FreezeBreadcrumb } from "../shared/freeze-breadcrumb";
 
-// When the renderer truly hangs or its process dies, it can't send telemetry
+// When the renderer truly hangs or its process dies, it can't record anything
 // itself — the thread is blocked or gone. The main process (always alive) is
-// the only watcher that can react, but during the hang it can't reach the
-// renderer's posthog-js either. So it writes a breadcrumb to disk; the next
-// time a renderer boots, it reads the file and reports the event.
+// the only watcher that can react, so it writes a breadcrumb to disk as a
+// local diagnostic record. Nothing is ever uploaded: this distribution has
+// no external telemetry.
 //
-// Read and delete are deliberately SEPARATE steps. Reading used to delete in
-// the same call, which loses the report in exactly the case we care about
-// most: a deterministic freeze, where the user reopens the app and hits the
-// same content again within seconds. The event is still sitting in a JS batch
-// timer that the second hang kills, the process is force-quit, and the file is
-// already gone (MUL-4115: three hangs, zero events). Now the renderer reports
-// first and acknowledges after, so a failed attempt is simply retried on the
-// next boot.
+// Read and delete are deliberately SEPARATE steps, so a consumer that reads
+// the record and dies before acknowledging it can retry on the next boot
+// (MUL-4115: a deterministic freeze must not lose its record).
 
 export type { FreezeBreadcrumb };
 

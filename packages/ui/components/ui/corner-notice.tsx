@@ -129,7 +129,7 @@ export function useCornerCardClearance(
  * Shared Ordered Stack Registry for Sibling Persistent Corner Notices
  *
  * Production persistent corner notices (`UpdatePromptCornerCard`,
- * `TrialWelcomeCard`, `StarPrompt`) live as sibling components in the shell.
+ * `TrialWelcomeCard`) live as sibling components in the shell.
  * Registering each mounted notice here gives them one unified stack geometry:
  * depth 0 sits in front (interactive), up to 2 lower-priority notices peek 10px
  * / 20px upward behind it with their outer card surface visible and inner body

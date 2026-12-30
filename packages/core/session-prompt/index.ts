@@ -10,7 +10,6 @@ export type CornerCard =
   | "update"
   | "desktop-handoff"
   | "whats-new"
-  | "star"
   | "trial"
   | "tour";
 
@@ -18,7 +17,6 @@ const CORNER_PRIORITY: Record<CornerCard, number> = {
   update: 0,
   "desktop-handoff": 0,
   trial: 1,
-  star: 2,
   "whats-new": 3,
   tour: 4,
 };
@@ -43,8 +41,8 @@ function effectiveCornerStack(
 interface SessionPromptStore {
   /**
    * A prompt that asks something of the user has been shown this app session.
-   * Shared by the source survey and the GitHub star prompt; the What's new
-   * deck only informs, so it neither spends nor respects this.
+   * Used by the source survey; the What's new deck only informs, so it
+   * neither spends nor respects this.
    */
   prompted: boolean;
   /** The What's new deck has been dealt this app session. */
@@ -65,7 +63,7 @@ interface SessionPromptStore {
   corner: CornerCard | null;
   /**
    * Ordered stack of active text-based persistent corner notices (highest
-   * priority first: `update` -> `trial` -> `star`). `whats-new` and `tour`
+   * priority first: `update` -> `trial`). `whats-new` and `tour`
    * are exclusive: neither shares the corner with another card.
    */
   cornerStack: readonly CornerCard[];
@@ -179,7 +177,7 @@ export const useSessionPromptStore = create<SessionPromptStore>((set, get) => ({
 }));
 
 /** A prompt the dev toolbar asked to show, bypassing its gates. */
-export type DevPromptKind = "whats-new" | "whats-new-check" | "star" | "survey";
+export type DevPromptKind = "whats-new" | "whats-new-check" | "survey";
 
 interface DevPromptRequest {
   kind: DevPromptKind;

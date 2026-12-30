@@ -34,13 +34,10 @@ import { useWindowControlsRootMarker } from "./hooks/use-window-chrome";
 import { useDaemonIPCBridge } from "./platform/daemon-ipc-bridge";
 import { syncDaemonOnLogin } from "./platform/daemon-login-sync";
 import { createDesktopLocaleAdapter } from "./platform/i18n-adapter";
-import { captureEvent } from "@multica/core/analytics";
 import { AppearanceSync } from "@multica/views/common/appearance-sync";
 import { MotionProvider } from "@multica/views/common/motion-provider";
 import { RESOURCES } from "@multica/views/locales";
-import { DesktopClientUsageReporter } from "./platform/client-usage-reporter";
 import { DiagnosticRouteReporter } from "./platform/diagnostic-route-reporter";
-import { flushFreezeBreadcrumb } from "./freeze-flush";
 import { DesktopAuthSessionBridge } from "./platform/auth-session-bridge";
 import { WorkspaceWindowBridge } from "./platform/workspace-window-bridge";
 import { AppConnectDeepLinkBridge } from "./platform/app-connect-deep-link-bridge";
@@ -536,21 +533,6 @@ export default function App() {
   // buttons through an inset published on <html>.
   useWindowControlsRootMarker();
 
-  // Flush a freeze/crash breadcrumb the main process parked from a previous
-  // session. A true hang or process death can't report itself when it happens
-  // (the renderer is blocked or gone), so the main process persists it and we
-  // emit it here on the next boot. The in-thread, recoverable freeze tier is
-  // handled separately by the shared watchdog in CoreProvider.
-  useEffect(
-    () =>
-      flushFreezeBreadcrumb({
-        getLastFreeze: () => window.desktopAPI.getLastFreeze(),
-        ackFreeze: (ts) => window.desktopAPI.ackFreeze(ts),
-        capture: captureEvent,
-      }),
-    [],
-  );
-
   // Stable identity reference so downstream effects (WS reconnect) don't
   // tear down on every parent render.
   const identity = useMemo(
@@ -622,11 +604,6 @@ export default function App() {
             {windowContext.kind === "main" && <DiagnosticRouteReporter />}
             {windowContext.kind === "main" && <WorkspaceWindowBridge />}
             {windowContext.kind === "main" && <IssueDeepLinkBridge />}
-            {windowContext.kind === "main" && (
-              <DesktopClientUsageReporter
-                apiUrl={runtimeConfigResult.config.apiUrl}
-              />
-            )}
             {isEntityWindowContext(windowContext) ? (
               <EntityWindowContent />
             ) : (

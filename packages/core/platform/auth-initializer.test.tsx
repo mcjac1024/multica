@@ -35,9 +35,7 @@ vi.mock("../logger", async (importOriginal) => {
 });
 
 vi.mock("../analytics", () => ({
-  captureSignupSource: vi.fn(),
   identify: vi.fn(),
-  initAnalytics: vi.fn(),
   resetAnalytics: vi.fn(),
 }));
 
@@ -87,12 +85,10 @@ function renderInitializer({
   api,
   storage = makeStorage({ multica_token: "token-1" }),
   cookieAuth = false,
-  platform = "desktop",
 }: {
   api: ApiClient;
   storage?: StorageAdapter;
   cookieAuth?: boolean;
-  platform?: "desktop" | "web";
 }) {
   const onLogin = vi.fn();
   const onLogout = vi.fn();
@@ -108,7 +104,6 @@ function renderInitializer({
     <QueryClientProvider client={queryClient}>
       <AuthInitializer
         cookieAuth={cookieAuth}
-        identity={{ platform }}
         onLogin={onLogin}
         storage={storage}
       >
@@ -389,7 +384,6 @@ describe("AuthInitializer recovery", () => {
     const { onLogout, queryClient } = renderInitializer({
       api,
       cookieAuth: true,
-      platform: "web",
     });
 
     await waitFor(() => {
@@ -607,7 +601,7 @@ describe("AuthInitializer recovery", () => {
       { error: "this account is not allowed to access this instance", code: "access_not_allowed" },
     ));
     const api = makeApi({ getMe, logout: vi.fn().mockResolvedValue(undefined) });
-    renderInitializer({ api, storage: makeStorage(), cookieAuth: true, platform: "web" });
+    renderInitializer({ api, storage: makeStorage(), cookieAuth: true });
 
     await waitFor(() => {
       expect(useAuthStore.getState().status).toBe("unauthenticated");

@@ -268,10 +268,10 @@ describe("LayoutTour", () => {
 
   it("shows one card in a narrow window, once the corner is free", async () => {
     env.compact = true;
-    useSessionPromptStore.getState().claimCorner("star");
+    useSessionPromptStore.getState().claimCorner("trial");
     await start();
     expect(heading("A new look")).not.toBeInTheDocument();
-    useSessionPromptStore.getState().releaseCorner("star");
+    useSessionPromptStore.getState().releaseCorner("trial");
     await wait(LAYOUT_TOUR_RETRY_MS);
     expect(heading("A new look")).toBeInTheDocument();
     expect(screen.getByText(/at the top left to open the sidebar/)).toBeInTheDocument();

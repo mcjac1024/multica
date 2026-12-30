@@ -133,7 +133,7 @@ function DesktopHandoffCardSurface({
 /**
  * Corner card rendered inside the authenticated workspace DashboardLayout.
  * Participates in the shared bottom-right corner notice stack so it never
- * overlaps toasts, TrialWelcomeCard, StarPrompt, or the chat launcher.
+ * overlaps toasts, TrialWelcomeCard, or the chat launcher.
  */
 export function DashboardDesktopHandoffCard() {
   const notice = useDesktopHandoffNoticeStore((s) => s.notice);

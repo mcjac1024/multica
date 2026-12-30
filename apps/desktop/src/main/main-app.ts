@@ -22,7 +22,6 @@ import {
   setupDaemonManager,
 } from "./daemon-manager";
 import { setupLocalDirectory } from "./local-directory";
-import { setupGithubStar } from "./github-star";
 import { setupThemeFolder } from "./theme-folder";
 import { setupVoiceInput } from "./voice";
 import { configureLinuxFileDialogs } from "./linux-file-dialog";
@@ -749,9 +748,9 @@ function createMainWindow(saved: WindowState = {}): BrowserWindow {
       const routeContext = rendererRouteContexts.get(window.webContents);
       return routeContext ? { desktopRoute: routeContext } : {};
     },
-    // Only persist in production: a true hang/crash can't report itself, so we
-    // write a breadcrumb and the next renderer boot flushes it to PostHog. Dev
-    // is excluded to keep field telemetry clean.
+    // Only persist in production: a true hang/crash can't record itself, so we
+    // write a local breadcrumb for diagnostics. Nothing is uploaded. Dev is
+    // excluded to keep the record meaningful.
     persistBreadcrumb: is.dev
       ? undefined
       : (payload) =>
@@ -1082,17 +1081,15 @@ function startPrimaryInstance(): void {
       event.returnValue = { version: getAppVersion(), os };
     });
 
-    // Sync IPC: read + clear any freeze/crash breadcrumb left by a previous
-    // session. The renderer flushes it to telemetry on boot (it couldn't be
-    // reported when it happened — the renderer was hung or gone). Read-and-
-    // clear so a failure reports exactly once.
+    // Sync IPC: read any freeze/crash breadcrumb left by a previous session
+    // (it couldn't be recorded when it happened — the renderer was hung or
+    // gone). Local diagnostics only; nothing is uploaded.
     ipcMain.on("freeze:get-last", (event) => {
       event.returnValue = readFreezeBreadcrumb(freezeBreadcrumbPath());
     });
 
-    // The renderer got its breadcrumb event to posthog — retire that exact
-    // payload. A newer failure recorded since the read keeps its own ts and
-    // survives to be reported on the next boot.
+    // A consumer acknowledged that exact breadcrumb payload — retire it. A
+    // newer failure recorded since the read keeps its own ts and survives.
     ipcMain.on("freeze:ack", (event, ts: unknown) => {
       if (!BrowserWindow.fromWebContents(event.sender)) return;
       if (typeof ts !== "number" || !Number.isFinite(ts)) return;
@@ -1562,7 +1559,6 @@ function startPrimaryInstance(): void {
     });
 
     setupLocalDirectory(() => mainWindows.mostRecent());
-    setupGithubStar();
     setupThemeFolder();
     setupVoiceInput();
 

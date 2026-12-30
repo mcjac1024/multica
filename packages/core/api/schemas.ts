@@ -3820,10 +3820,6 @@ export const UserSchema = z.object({
   // value degrades to that state instead of discarding the whole user.
   whats_new_seen_version: z.string().nullable().optional().catch(undefined),
   layout_tour_seen_at: z.string().nullable().optional().catch(undefined),
-  // Same "absent means unsupported" contract as above.
-  star_prompt_shown_count: z.number().int().nonnegative().optional().catch(undefined),
-  star_prompt_last_shown_at: z.string().nullable().optional().catch(undefined),
-  star_prompt_starred_at: z.string().nullable().optional().catch(undefined),
   created_at: z.string().default(""),
   updated_at: z.string().default(""),
 }).loose();
@@ -6452,15 +6448,6 @@ export const ListMcpCallLogsResponseSchema = z.object({
   next_cursor: z.string().optional(),
   can_view_workspace: z.boolean().optional().catch(false).default(false),
 }).loose();
-
-export const GithubStarCheckResponseSchema = z.object({
-  status: z.enum(["starred", "not_starred", "unavailable"]).catch("unavailable"),
-  probe_token: z.string().min(1).optional().catch(undefined),
-});
-
-export const GithubStarActionResponseSchema = z.object({
-  ok: z.boolean().catch(false),
-});
 
 export const RecentDesktopClientSchema = z.object({
   os: z.string(),

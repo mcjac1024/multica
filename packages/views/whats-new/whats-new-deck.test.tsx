@@ -263,8 +263,8 @@ describe("WhatsNewDeck", () => {
     expect(title("Palette title")).toBeInTheDocument();
   });
 
-  it("waits for the star card to leave the corner", async () => {
-    useSessionPromptStore.setState({ corner: "star" });
+  it("waits for the trial card to leave the corner", async () => {
+    useSessionPromptStore.setState({ corner: "trial" });
     renderDeck();
     await wait(WHATS_NEW_DECK_DELAY_MS);
     expect(title("Palette title")).not.toBeInTheDocument();
