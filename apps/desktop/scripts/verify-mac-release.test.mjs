@@ -40,4 +40,15 @@ describe("macOS release validation before upload", () => {
     for (const platform of ["win32", "linux"]) verifyMacRelease(context("always", platform), execute);
     expect(execute).not.toHaveBeenCalled();
   });
+
+  it("skips Gatekeeper gates for ad-hoc signed release builds", () => {
+    const execute = vi.fn();
+    vi.stubEnv("CSC_IDENTITY_AUTO_DISCOVERY", "false");
+    try {
+      verifyMacRelease(context(), execute);
+      expect(execute).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });
