@@ -42,8 +42,8 @@ import (
 
 type TaskService struct {
 	// RecordMemberActivity enables the member_delegation_day ledger, which
-	// only feeds self-host telemetry. Off unless the server enables telemetry
-	// at startup, so DO_NOT_TRACK stops collection, not just delivery.
+	// only feeds self-host telemetry. Self-host telemetry is hard disabled in
+	// this build, so the server always leaves this off.
 	RecordMemberActivity bool
 
 	Queries   *db.Queries

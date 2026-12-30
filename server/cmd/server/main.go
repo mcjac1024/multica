@@ -395,9 +395,9 @@ func main() {
 	} else if res.Skipped {
 		slog.Warn("process dump protection disabled by " + processhardening.EnvAllowDump)
 	}
-	// Read the opt-out before constructing any telemetry dependency. In the
-	// disabled case no collector or HTTP client is ever created.
-	telemetryConfig := selfhosttelemetry.ConfigFromDoNotTrack(os.Getenv("DO_NOT_TRACK"))
+	// Outbound telemetry is hard disabled in this build; no collector or HTTP
+	// client is ever created.
+	telemetryConfig := selfhosttelemetry.StartupConfig()
 	selfhosttelemetry.LogStartupStatus(slog.Default(), telemetryConfig)
 	// Warn about missing configuration
 	if err := jwtSecretBootError(os.Getenv("JWT_SECRET"), os.Getenv("APP_ENV")); err != nil {
@@ -815,8 +815,8 @@ func main() {
 		APIRateLimitRedis:   apiRateLimitRedis,
 		CacheRedis:          cacheRedis,
 	})
-	// member_delegation_day exists only for self-host telemetry; DO_NOT_TRACK
-	// stops writing it as well as sending the snapshot.
+	// member_delegation_day exists only for self-host telemetry, which is hard
+	// disabled in this build: the ledger is never written.
 	h.TaskService.RecordMemberActivity = telemetryConfig.Enabled
 	h.InboxTrimmer = inboxTrimmer
 	// A nil *pgxpool.Pool must reach the selector as an untyped nil, which is

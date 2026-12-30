@@ -6,7 +6,6 @@ import (
 	"os"
 	"strings"
 
-	"github.com/multica-ai/multica/server/internal/analytics"
 	"github.com/multica-ai/multica/server/internal/featureflags"
 	"github.com/multica-ai/multica/server/internal/storage"
 )
@@ -192,16 +191,9 @@ func (h *Handler) GetConfig(w http.ResponseWriter, r *http.Request) {
 		config.DaemonSetupTarget = "cloud"
 	}
 
-	// Re-read from env on every request so operators can rotate keys via
-	// secret refresh without a server restart.
-	if v := os.Getenv("ANALYTICS_DISABLED"); v != "true" && v != "1" {
-		config.PosthogKey = os.Getenv("POSTHOG_API_KEY")
-		config.PosthogHost = os.Getenv("POSTHOG_HOST")
-		config.AnalyticsEnvironment = analytics.EnvironmentFromEnv()
-		if config.PosthogHost == "" && config.PosthogKey != "" {
-			config.PosthogHost = "https://us.i.posthog.com"
-		}
-	}
+	// PostHog configuration is never distributed in this build: posthog_key
+	// stays empty regardless of server environment, so clients never
+	// initialize frontend analytics from this endpoint.
 
 	writeJSON(w, http.StatusOK, config)
 }

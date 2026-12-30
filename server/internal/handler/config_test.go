@@ -104,14 +104,16 @@ func TestGetConfigIncludesRuntimeAuthConfig(t *testing.T) {
 	if cfg.GoogleClientID != "google-client-id" {
 		t.Fatalf("google_client_id: want google-client-id, got %q", cfg.GoogleClientID)
 	}
-	if cfg.PosthogKey != "phc_test" {
-		t.Fatalf("posthog_key: want phc_test, got %q", cfg.PosthogKey)
+	// PostHog configuration is hard disabled: the env keys set above must
+	// never reach clients.
+	if cfg.PosthogKey != "" {
+		t.Fatalf("posthog_key: want empty even with POSTHOG_API_KEY set, got %q", cfg.PosthogKey)
 	}
-	if cfg.PosthogHost != "https://eu.i.posthog.com" {
-		t.Fatalf("posthog_host: want https://eu.i.posthog.com, got %q", cfg.PosthogHost)
+	if cfg.PosthogHost != "" {
+		t.Fatalf("posthog_host: want empty even with POSTHOG_HOST set, got %q", cfg.PosthogHost)
 	}
-	if cfg.AnalyticsEnvironment != "dev" {
-		t.Fatalf("analytics_environment: want dev, got %q", cfg.AnalyticsEnvironment)
+	if cfg.AnalyticsEnvironment != "" {
+		t.Fatalf("analytics_environment: want empty, got %q", cfg.AnalyticsEnvironment)
 	}
 	if cfg.WorkspaceCreationDisabled {
 		t.Fatalf("workspace_creation_disabled: want false by default, got true")

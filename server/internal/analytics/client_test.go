@@ -106,6 +106,27 @@ func TestPostHogClient_DropsWhenFull(t *testing.T) {
 	}
 }
 
+func TestNewFromEnvAlwaysNoop(t *testing.T) {
+	requests := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests++
+	}))
+	defer srv.Close()
+	t.Setenv("POSTHOG_API_KEY", "phc_test")
+	t.Setenv("POSTHOG_HOST", srv.URL)
+	t.Setenv("ANALYTICS_DISABLED", "")
+
+	c := NewFromEnv()
+	if _, ok := c.(NoopClient); !ok {
+		t.Fatalf("NewFromEnv returned %T, want NoopClient even with POSTHOG_API_KEY set", c)
+	}
+	c.Capture(Event{Name: "signup", DistinctID: "u1"})
+	c.Close()
+	if requests != 0 {
+		t.Fatalf("no-op analytics client sent %d requests, want 0", requests)
+	}
+}
+
 func TestEmailDomain(t *testing.T) {
 	cases := map[string]string{
 		"a@example.com":      "example.com",
