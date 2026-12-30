@@ -7,6 +7,16 @@ on:
       # tags broadly at the trigger layer, then enforce strict semver below.
       - "v*.*.*"
       - "!v*-dirty*"
+  # Manual entry so the fork can run the full verify -> release -> desktop
+  # chain for an existing tag without deleting/recreating it. The workflow
+  # definition is taken from the dispatched ref (the development branch);
+  # the `tag` input selects which tag's commit is built and published.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build and publish (vX.Y.Z or vX.Y.Z-suffix)
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -15,7 +25,7 @@ permissions:
 # Deleting and recreating a tag can enqueue multiple runs for the same ref.
 # Serialize them so publishers never race while replacing same-name assets.
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ inputs.tag || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -30,13 +40,23 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+          # On workflow_dispatch build the input tag's commit; on tag push
+          # this is the pushed tag (github.ref), so behavior is unchanged.
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Validate tag name
         id: release_meta
         shell: bash
+        env:
+          DISPATCH_TAG: ${{ inputs.tag }}
         run: |
-          tag="${GITHUB_REF_NAME}"
-          echo "Triggered by tag: $tag"
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            tag="${DISPATCH_TAG}"
+            echo "Triggered by workflow_dispatch with tag: $tag"
+          else
+            tag="${GITHUB_REF_NAME}"
+            echo "Triggered by tag: $tag"
+          fi
           if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
             echo "::error::Release tags must look like vX.Y.Z or vX.Y.Z-suffix; got '$tag'."
             exit 1
@@ -72,22 +92,21 @@ jobs:
 
       - name: Scan Go vulnerabilities
         # Fail closed unless an administrator scopes the documented emergency
-        # override to this exact tag. See .github/RELEASING.md.
-        if: ${{ vars.ALLOW_VULN_BYPASS_FOR_TAG != github.ref_name }}
+        # override to this exact tag. See .github/RELEASING.md. Compare against
+        # the resolved release tag so the override also works on dispatch.
+        if: ${{ vars.ALLOW_VULN_BYPASS_FOR_TAG != steps.release_meta.outputs.tag_name }}
         working-directory: server
         run: go tool govulncheck ./...
 
       - name: Record emergency vulnerability-scan bypass
-        if: ${{ vars.ALLOW_VULN_BYPASS_FOR_TAG == github.ref_name }}
-        run: echo "::warning::govulncheck was explicitly skipped for ${GITHUB_REF_NAME}; see .github/RELEASING.md"
+        if: ${{ vars.ALLOW_VULN_BYPASS_FOR_TAG == steps.release_meta.outputs.tag_name }}
+        run: echo "::warning::govulncheck was explicitly skipped for ${{ steps.release_meta.outputs.tag_name }}; see .github/RELEASING.md"
 
   release:
     needs: verify
-    # Only run on the canonical fork repo. Other forks must not publish
-    # releases from this pipeline; the guard keeps their tag pushes from
-    # going red on a job that is not meant for them. The upstream Homebrew
-    # tap publish was removed from .goreleaser.yml, so no extra secrets
-    # beyond GITHUB_TOKEN are required.
+    # Only publish from the canonical fork owner. The guard keeps other
+    # forks from accidentally publishing releases and images into their own
+    # namespaces when they push a version tag.
     if: github.repository_owner == 'mcjac1024'
     runs-on: ubuntu-latest
     steps:
@@ -96,6 +115,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+          # On workflow_dispatch build the input tag's commit; on tag push
+          # this is the pushed tag (github.ref), so behavior is unchanged.
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Setup Go
         uses: actions/setup-go@v5.6.0
@@ -139,9 +161,11 @@ jobs:
           echo "PLATFORM_PAIR=${platform//\//-}" >> "$GITHUB_ENV"
 
       - name: Checkout
+        id: checkout
         uses: actions/checkout@v4.4.0
         with:
           persist-credentials: false
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Compute backend image labels
         id: meta
@@ -175,7 +199,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=release-backend-${{ env.PLATFORM_PAIR }}
           build-args: |
             VERSION=${{ needs.verify.outputs.tag_name }}
-            COMMIT=${{ github.sha }}
+            COMMIT=${{ steps.checkout.outputs.commit }}
           outputs: type=image,name=ghcr.io/${{ github.repository_owner }}/multica-backend,push-by-digest=true,name-canonical=true,push=true
 
       - name: Export digest
@@ -261,6 +285,7 @@ jobs:
         uses: actions/checkout@v4.4.0
         with:
           persist-credentials: false
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Compute web image labels
         id: meta
@@ -380,6 +405,7 @@ jobs:
         uses: actions/checkout@v4.4.0
         with:
           persist-credentials: false
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Compute collab image labels
         id: meta
@@ -491,6 +517,7 @@ jobs:
         uses: actions/checkout@v4.4.0
         with:
           persist-credentials: false
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Setup Helm
         uses: azure/setup-helm@v4.3.1
@@ -541,6 +568,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+          # On workflow_dispatch build the input tag's commit; on tag push
+          # this is the pushed tag (github.ref), so behavior is unchanged.
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Install rpmbuild (Linux)
         if: matrix.target == 'linux'

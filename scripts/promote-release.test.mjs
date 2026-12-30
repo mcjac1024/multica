@@ -224,13 +224,22 @@ test("promotion is serialized across tags and both upload paths use the gate", (
   const gate = workflow.jobs.promote;
   assert.equal(gate.concurrency["cancel-in-progress"], false);
   assert.doesNotMatch(gate.concurrency.group, /\$\{\{/);
-  assert.ok(gate.steps.some((s) => s.uses?.startsWith("actions/checkout@") && s.with.ref === "main"));
+  // The gate executes the workflow-defining commit, never main or the tag.
+  assert.ok(gate.steps.some((s) => s.uses?.startsWith("actions/checkout@") && s.with.ref === "${{ github.workflow_sha }}"));
   assert.equal(gate["continue-on-error"], undefined);
   const release = parse(readFileSync(new URL("../.github/workflows/release.yml", import.meta.url), "utf8"));
   assert.ok(release.jobs.promote.needs.includes("desktop"));
   assert.ok(release.jobs.promote.needs.includes("verify"));
   assert.equal(release.jobs.promote.uses, "./.github/workflows/promote-release.yml");
+  // Manual entry builds the input tag; publishers stay guarded to the fork owner.
+  assert.equal(release.on.workflow_dispatch.inputs.tag.required, true);
+  assert.equal(release.jobs.release.if, "github.repository_owner == 'mcjac1024'");
+  assert.equal(release.jobs["helm-chart"].if, "github.repository_owner == 'mcjac1024'");
   const goreleaser = parse(readFileSync(new URL("../.goreleaser.yml", import.meta.url), "utf8"));
   assert.equal(goreleaser.release.make_latest, false);
   assert.notEqual(goreleaser.release.draft, true);
+  // The fork has no Homebrew tap; CLI archives and checksums remain.
+  assert.equal(goreleaser.brews, undefined);
+  assert.ok(goreleaser.archives.length >= 2);
+  assert.equal(goreleaser.checksum.name_template, "checksums.txt");
 });
