@@ -563,7 +563,12 @@ jobs:
             target: linux
           - os: windows-latest
             target: win
-          - os: macos-latest
+          # GitHub-hosted Apple Silicon (arm64) runners are not being acquired
+          # since 2026-12-27 (platform incident, jobs cancel after ~15 min).
+          # macos-15-intel is x64 and still schedules; electron-builder
+          # cross-builds the arm64 dmg/zip from the x64 host. Revert to
+          # macos-latest once arm64 capacity recovers.
+          - os: macos-15-intel
             target: mac
     runs-on: ${{ matrix.os }}
     steps:
