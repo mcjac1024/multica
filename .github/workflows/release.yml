@@ -546,11 +546,13 @@ jobs:
       - name: Verify published chart
         run: helm show chart "$OCI_REGISTRY/multica" --version "$CHART_VERSION"
 
-  # Build the Desktop installers for Linux and Windows and upload them to
-  # the GitHub Release that the `release` job above just published. macOS
-  # Desktop continues to ship via the manual `release-desktop` skill so it
-  # can be signed + notarized with Apple Developer credentials that are
-  # not (yet) wired into CI.
+  # Build the Desktop installers for Linux, Windows, and macOS and upload
+  # them to the GitHub Release that the `release` job above just published.
+  # All three ship unsigned: macOS gets an ad-hoc signature
+  # (CSC_IDENTITY_AUTO_DISCOVERY=false) and notarization is skipped because
+  # APPLE_TEAM_ID is unset, matching the unsigned Linux/Windows policy —
+  # the CLI carries the trust boundary. Wire Apple Developer credentials
+  # into repo secrets later to sign + notarize the mac builds.
   desktop:
     needs: release
     strategy:
@@ -561,6 +563,8 @@ jobs:
             target: linux
           - os: windows-latest
             target: win
+          - os: macos-latest
+            target: mac
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout
