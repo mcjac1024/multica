@@ -3,6 +3,7 @@
   "pages": [
     "---시작하기---",
     "index",
+    "team-guide",
     "cloud-quickstart",
     "concepts",
     "how-multica-works",

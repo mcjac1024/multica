@@ -1487,10 +1487,10 @@ function startPrimaryInstance(): void {
       onCheckForUpdates: handleCheckForUpdates,
       onInstallUpdate: handleInstallUpdate,
       onOpenDocs: () => {
-        void openExternalSafely("https://multica.ai/docs");
+        void openExternalSafely("https://multica.yunlizhi.net/docs");
       },
       onReportIssue: () => {
-        void openExternalSafely("https://github.com/multica-ai/multica/issues");
+        void openExternalSafely("https://github.com/mcjac1024/multica/issues");
       },
     });
 

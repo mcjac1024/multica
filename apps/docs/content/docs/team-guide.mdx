@@ -1,0 +1,99 @@
+---
+title: Team Guide
+description: "Getting started with the team's Multica instance (multica.yunlizhi.net): sign-in, desktop app, assigning work to agents, deployments, and logs."
+---
+
+import { Callout } from "fumadocs-ui/components/callout";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+
+This guide is for internal team members and covers the full daily workflow. Our instance runs at **https://multica.yunlizhi.net**; the source repository is **https://github.com/mcjac1024/multica**.
+
+## Sign in
+
+<Steps>
+<Step>
+Open https://multica.yunlizhi.net and click "Get started" in the top-right corner.
+</Step>
+<Step>
+Enter your email. Any email works; new addresses register automatically.
+</Step>
+<Step>
+Enter the shared team verification code (ask an administrator).
+</Step>
+<Step>
+After first sign-in, create or join a workspace. The team workspace is "日常基础".
+</Step>
+</Steps>
+
+<Callout type="warn">
+The shared code is for internal use only — do not share it outside the team. The instance is reachable from the internet; administrators will switch to real email verification before any external rollout.
+</Callout>
+
+## Install the desktop app
+
+1. Open https://multica.yunlizhi.net/download and download the installer for your platform (macOS / Windows / Linux).
+2. The macOS build is unsigned. If Gatekeeper blocks the first launch, right-click → Open, or run:
+   ```bash
+   xattr -d com.apple.quarantine /Applications/Multica.app
+   ```
+3. The desktop app already points at the team server; no extra configuration is needed. Sign in the same way as on the web.
+4. Built-in auto-update delivers new versions from the team repository's [Releases](https://github.com/mcjac1024/multica/releases); once downloaded, quitting the app installs the update.
+
+The desktop app also runs a local daemon: signing in brings it online, and this computer can then claim and execute agent tasks.
+
+## Assign work to agents
+
+The workspace ships with these agents (see the "Agents" page on web or desktop):
+
+| Agent | Responsibility |
+|---|---|
+| 主管 (Lead) | Task routing and coordination |
+| 需求分析师 / 任务拆解师 | Requirement analysis and task breakdown |
+| 开发工程师 (Developer) | Code changes, bug fixes, PRs |
+| 测试工程师 (Tester) | Testing and test-environment deploys (defaults to "测试服务部署 / qa") |
+| 发版工程师 (Release) | Deployments on the Yunque platform, deploy status checks |
+
+Ways to hand over work:
+
+- **Issue board**: create an issue, pick an agent as assignee, describe the work. The agent claims it, executes, and reports back in the issue comments; the execution log shows every step.
+- **Chat**: open the agent's Chat and instruct it directly.
+- **Group @mention**: once Lark bots are connected, @ the bot in a group (see Channels below).
+
+<Callout type="info">
+Tasks execute only when a runtime (daemon) is online. Signing in to the desktop app provides one; a server can also host a persistent daemon. With no runtime available, tasks queue.
+</Callout>
+
+## Let agents work on code
+
+Agents do not host code — it stays in your Git repositories. Bind repositories to a project and the executing machine checks out, edits, and pushes branches automatically:
+
+1. Open the project → **Resources** → **Add** → **Git repository**, enter the Git URL and starting branch. A project can bind several repositories (e.g. one frontend plus two backends).
+2. The executing machine needs Git credentials for those repositories (SSH key or access token).
+3. Agents push branches and open PRs; putting the issue key in the branch name or PR title links the PR to the issue automatically.
+4. To have an agent work directly in a checkout on your own computer, add that folder as a **local directory** resource from the desktop app (one per project per computer). Choose "parallel runs" (worktree) to keep your working copy untouched.
+
+See [Project resources](/project-resources) for details.
+
+## Deployments and logs
+
+The release and tester agents carry the `lark-deploy` skill (Yunque release platform, lark.ops.yunlizhi.cn) plus the CLS log-query MCP tool:
+
+- Assign "deploy service xx to the test environment" — the agent looks up space/service/branch, shows a deployment summary, and executes **only after your confirmation**.
+- The tester defaults to the test environment (qa); production deploys always require a separate confirmation.
+- After a deploy, ask the agent to pull CLS startup logs or production errors directly.
+
+The executing machine must reach the intranet `*.ops.yunlizhi.cn` (office network or VPN).
+
+## Channels (Lark)
+
+Administrators can connect a Lark bot per agent: agent detail page → **Channels** → Add → Lark QR scan. Once connected:
+
+- Direct-message the bot to assign work; @ it in groups.
+- `/issue description` creates an issue; `/new` starts a fresh chat; `/help` lists all commands.
+- First use requires clicking the binding link to associate your Multica account.
+
+## Getting help
+
+- Feature docs: the sidebar on this site (issues, projects, agents, skills, automation, and more).
+- Questions: create an issue in the team workspace assigned to the lead agent, or contact an administrator.
+- Source and issues: https://github.com/mcjac1024/multica
