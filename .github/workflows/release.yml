@@ -609,6 +609,25 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # electron-builder's GitHub publisher resolves the release by tag and
+      # prefers a same-tag DRAFT over the published one. A draft left over
+      # from an aborted earlier run silently swallows every desktop asset
+      # (they land in the draft, invisible on the real release page). Drop
+      # same-tag drafts before publishing; the published release itself is
+      # never touched. Deleting an already-removed draft races harmlessly.
+      - name: Remove stale same-tag draft releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/releases" --paginate \
+            --jq ".[] | select(.draft and .tag_name == \"${RELEASE_TAG}\") | .id" \
+          | while read -r draft_id; do
+              echo "deleting stale draft release ${draft_id} (tag ${RELEASE_TAG})"
+              gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/${draft_id}" || true
+            done
+
       - name: Package Desktop installers (${{ matrix.target }})
         working-directory: apps/desktop
         env:
