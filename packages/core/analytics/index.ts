@@ -44,7 +44,12 @@ export function initAnalytics(_config: AnalyticsConfig | null | undefined): bool
 
 export function identify(_userId: string, _userProperties?: Record<string, unknown>): void {}
 
-export function resetAnalytics(): void {}
+export interface ResetAnalyticsOptions {
+  /** Kept for call-site compatibility; reset is always a no-op. */
+  onlyIfIdentified?: boolean;
+}
+
+export function resetAnalytics(_options?: ResetAnalyticsOptions): void {}
 
 export interface CaptureEventOptions {
   /** Kept for call-site compatibility; nothing is ever sent. */
@@ -69,5 +74,9 @@ export function captureException(
 
 export function setPersonProperties(_props: Record<string, unknown>): void {}
 
-/** No attribution cookie is written; signup attribution is not collected. */
+// Acquisition attribution stays disabled: the cookie helpers live in
+// ./signup-source (zero telemetry dependency, used by api/client.ts during
+// signup), but nothing in this build captures or reads them.
 export function captureSignupSource(): void {}
+
+export { getSignupSourcePayload, SIGNUP_SOURCE_COOKIE } from "./signup-source";
