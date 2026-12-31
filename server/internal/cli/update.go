@@ -37,7 +37,7 @@ const ChecksumManifestName = "checksums.txt"
 // needs comes from here rather than from api.github.com, whose anonymous quota
 // (60 requests an hour per IP) runs out behind a shared egress address.
 // Overridable for tests.
-var releasesPageURL = "https://github.com/multica-ai/multica/releases"
+var releasesPageURL = "https://github.com/mcjac1024/multica/releases"
 
 // MULTICA_RELEASE_API_BASE_URL points at a GitHub Releases API-compatible
 // mirror; when unset, no release API is used. MULTICA_RELEASE_DOWNLOAD_BASE_URL
