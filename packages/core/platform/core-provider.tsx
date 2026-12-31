@@ -150,7 +150,6 @@ export function CoreProvider({
   resources,
   localeAdapter,
   syncUserLocale = true,
-  posthogProxyPath,
 }: CoreProviderProps) {
   // Initialize singletons on first render only. Dependencies are read-once:
   // apiBaseUrl, storage, and callbacks are set at app boot and never change at runtime.
