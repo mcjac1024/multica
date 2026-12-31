@@ -127,6 +127,22 @@ describe("proxy legacy workspace route redirects", () => {
     },
   );
 
+  it("does not redirect root on a self-hosted host listed in MULTICA_MARKETING_HOSTS", () => {
+    const previous = process.env.MULTICA_MARKETING_HOSTS;
+    process.env.MULTICA_MARKETING_HOSTS = "multica.yunlizhi.net";
+    try {
+      expect(
+        redirectLocation("/", sessionCookies, "multica.yunlizhi.net"),
+      ).toBeNull();
+      expect(redirectLocation("/", sessionCookies)).toBe(
+        "https://app.multica.test/acme/issues",
+      );
+    } finally {
+      if (previous === undefined) delete process.env.MULTICA_MARKETING_HOSTS;
+      else process.env.MULTICA_MARKETING_HOSTS = previous;
+    }
+  });
+
   it("still redirects explicit legacy app routes on the public marketing host", () => {
     expect(redirectLocation("/issues/ABC-123", sessionCookies, "multica.ai")).toBe(
       "https://multica.ai/acme/issues/ABC-123",

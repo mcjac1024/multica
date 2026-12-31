@@ -93,7 +93,7 @@ export function createZhDict(): LandingDict {
   licensing: {
     title: "许可协议",
     intro: [
-      "Multica 采用 [Multica License](https://github.com/multica-ai/multica/blob/main/LICENSE) 发布：在 Apache License 2.0 的基础上附加了几项条件。源代码公开，在你自己的组织内部使用 Multica 是免费的，包括为整个团队自托管。",
+      "Multica 采用 [Multica License](https://github.com/mcjac1024/multica/blob/main/LICENSE) 发布：在 Apache License 2.0 的基础上附加了几项条件。源代码公开，在你自己的组织内部使用 Multica 是免费的，包括为整个团队自托管。",
       "最主要的附加条件针对托管使用：把 Multica 提供给组织外部的人使用，需要商业授权。这一页用大家最常问的问题，说明这条线划在哪里。这是一份通俗说明，不构成法律意见；如与 LICENSE 原文不一致，以 LICENSE 为准。",
     ],
     rule: {
@@ -154,7 +154,7 @@ export function createZhDict(): LandingDict {
         heading: "其他条件",
         bullets: [
           "品牌：除非获得我们的书面品牌豁免，请保留 Multica 界面中显示的 Multica Logo、产品名称以及版权和署名信息。",
-          "署名：如果你只基于 Multica 的后端、守护进程或 CLI 构建产品、不使用 Multica 界面，需要保留版权和 NOTICE 信息，并在面向用户的文档中注明产品基于 Multica 构建，附上 [GitHub 仓库](https://github.com/multica-ai/multica)链接。",
+          "署名：如果你只基于 Multica 的后端、守护进程或 CLI 构建产品、不使用 Multica 界面，需要保留版权和 NOTICE 信息，并在面向用户的文档中注明产品基于 Multica 构建，附上 [GitHub 仓库](https://github.com/mcjac1024/multica)链接。",
           "Fork：公开发布 fork 的源代码不算托管服务，不需要商业授权。但任何用这个 fork 运营托管服务的人，都需要各自获得商业授权。",
           "商业授权和品牌豁免是两项独立的授权，获得其中一项不代表获得另一项。",
         ],
@@ -162,7 +162,7 @@ export function createZhDict(): LandingDict {
       {
         heading: "官方镜像中的功能",
         paragraphs: [
-          "官方 Docker 镜像和桌面端里有一部分功能（例如项目文件夹）的代码在 server/ee 和 packages/ee 目录下，这些文件有[单独的许可证](https://github.com/multica-ai/multica/blob/main/server/ee/LICENSE)。目前可以免费使用和修改，不需要 license key，条件和 Multica 其他部分一样：在组织内部自托管官方镜像（包括这些功能）免费，提供给组织外部使用需要商业授权。",
+          "官方 Docker 镜像和桌面端里有一部分功能（例如项目文件夹）的代码在 server/ee 和 packages/ee 目录下，这些文件有[单独的许可证](https://github.com/mcjac1024/multica/blob/main/server/ee/LICENSE)。目前可以免费使用和修改，不需要 license key，条件和 Multica 其他部分一样：在组织内部自托管官方镜像（包括这些功能）免费，提供给组织外部使用需要商业授权。",
           "以后的版本可能会要求这些功能使用 license key，只从那个版本开始生效；你已经在用的版本继续按它发布时附带的条款执行。",
         ],
       },

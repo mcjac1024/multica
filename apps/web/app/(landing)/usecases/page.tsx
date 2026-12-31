@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "@/features/landing/components/landing-link";
 import Image from "next/image";
 import { SiteHeader } from "@/features/landing/site/site-header";
-import { SiteFooter } from "@/features/landing/site/site-footer";
 import { getUseCasePagesForLocale } from "@/lib/use-cases-source";
 import { getUseCaseLocale, useCaseText } from "@/lib/use-cases-i18n";
 import { SHARE_IMAGE } from "@/features/landing/share-image";
@@ -112,8 +111,6 @@ export default async function UseCasesIndexPage() {
           </div>
         </div>
       </section>
-
-      <SiteFooter />
     </>
   );
 }

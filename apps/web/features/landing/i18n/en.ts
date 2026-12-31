@@ -101,7 +101,7 @@ export function createEnDict(): LandingDict {
   licensing: {
     title: "Licensing",
     intro: [
-      "Multica is released under the [Multica License](https://github.com/multica-ai/multica/blob/main/LICENSE): the Apache License 2.0 with a few additional conditions. The source code is public, and using Multica inside your own organization is free, including self-hosting it for your whole team.",
+      "Multica is released under the [Multica License](https://github.com/mcjac1024/multica/blob/main/LICENSE): the Apache License 2.0 with a few additional conditions. The source code is public, and using Multica inside your own organization is free, including self-hosting it for your whole team.",
       "The main additional condition covers hosted use: offering Multica to people outside your organization requires a commercial license. This page shows where that line falls, using the questions we hear most often. It is a plain-language guide, not legal advice. If anything here differs from the LICENSE, the LICENSE controls.",
     ],
     rule: {
@@ -170,7 +170,7 @@ export function createEnDict(): LandingDict {
         heading: "Other conditions",
         bullets: [
           "Branding: keep the Multica logo, product name, and the copyright and attribution information shown in the Multica interface, unless we have given you a written branding waiver.",
-          "Attribution: if you build on Multica\u2019s backend, daemon, or CLI without the Multica interface, keep the copyright and NOTICE information, and state in your user-facing documentation that your product is built on Multica, with a link to the [GitHub repository](https://github.com/multica-ai/multica).",
+          "Attribution: if you build on Multica\u2019s backend, daemon, or CLI without the Multica interface, keep the copyright and NOTICE information, and state in your user-facing documentation that your product is built on Multica, with a link to the [GitHub repository](https://github.com/mcjac1024/multica).",
           "Forks: publishing the source code of a fork is not a hosted service and needs no commercial license. Anyone who operates a hosted service from that fork needs their own.",
           "A commercial license and a branding waiver are separate grants. One does not include the other.",
         ],
@@ -178,7 +178,7 @@ export function createEnDict(): LandingDict {
       {
         heading: "Features in the official images",
         paragraphs: [
-          "The official Docker images and the desktop app include some features whose code lives in the server/ee and packages/ee directories, such as project folders. These files have [their own license](https://github.com/multica-ai/multica/blob/main/server/ee/LICENSE). For now they are free to use and modify with no license key, on the same terms as the rest of Multica: self-hosting the official images inside your organization, these features included, is free, and offering them to others needs a commercial license.",
+          "The official Docker images and the desktop app include some features whose code lives in the server/ee and packages/ee directories, such as project folders. These files have [their own license](https://github.com/mcjac1024/multica/blob/main/server/ee/LICENSE). For now they are free to use and modify with no license key, on the same terms as the rest of Multica: self-hosting the official images inside your organization, these features included, is free, and offering them to others needs a commercial license.",
           "A later release may require a license key for these features. That will apply only from that release on; a release you already run keeps the terms it shipped with.",
         ],
       },

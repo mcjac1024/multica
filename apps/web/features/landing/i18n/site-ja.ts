@@ -90,7 +90,6 @@ export const jaSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       docs: "ドキュメント",
       menu: "メニュー",
       githubStars: "GitHub、スター {count}",
-      logIn: "ログイン",
       getStarted: "始める",
       dashboard: "ダッシュボード",
     },
@@ -110,7 +109,6 @@ export const jaSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       title: "最初のエージェントを、今日から動かそう",
       lead: "いま使っているエージェントをつないで、最初のタスクを任せてみましょう。",
       getStarted: "始める",
-      bookDemo: "デモを予約",
     },
   },
   home: {
@@ -120,7 +118,6 @@ export const jaSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       download: "ダウンロード",
       downloadFor: "{os} 版をダウンロード",
       alsoFor: "ほかのバージョン: {platforms}",
-      bookDemo: "デモを予約",
       workflowGroup: "ワークフロー",
       workflows: {
         ship: {

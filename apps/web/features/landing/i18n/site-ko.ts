@@ -90,7 +90,6 @@ export const koSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       docs: "문서",
       menu: "메뉴",
       githubStars: "GitHub, 스타 {count}개",
-      logIn: "로그인",
       getStarted: "시작하기",
       dashboard: "대시보드",
     },
@@ -110,7 +109,6 @@ export const koSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       title: "오늘 첫 에이전트에게 일을 맡겨 보세요",
       lead: "이미 쓰고 있는 에이전트를 연결하고, 첫 Issue를 맡겨 보세요.",
       getStarted: "시작하기",
-      bookDemo: "데모 예약",
     },
   },
   home: {
@@ -120,7 +118,6 @@ export const koSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       download: "다운로드",
       downloadFor: "{os}용 다운로드",
       alsoFor: "다른 버전: {platforms}",
-      bookDemo: "데모 예약",
       workflowGroup: "워크플로",
       workflows: {
         ship: {

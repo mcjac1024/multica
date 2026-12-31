@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@multica/ui/components/ui/dropdown-menu";
 import { useAuthStore } from "@multica/core/auth";
+import { ActorAvatar } from "@multica/ui/components/common/actor-avatar";
 import { docsHrefForLocale, useLocale } from "../i18n";
 import { useDashboardCtaHref } from "../utils/use-dashboard-cta";
 import { formatStarCount, useGithubStars } from "../utils/use-github-stars";
@@ -123,12 +124,22 @@ export function SiteHeader() {
                 <span className="text-site-muted tabular-nums">{formatStarCount(stars)}</span>
               ) : null}
             </Link>
-            {user ? null : (
-              <ActionLink href="/login" tone="secondary">
-                {labels.logIn}
-              </ActionLink>
+            {user ? (
+              <Link
+                href={ctaHref}
+                aria-label={labels.dashboard}
+                className={cn("inline-flex shrink-0 items-center rounded-full", focusRing)}
+              >
+                <ActorAvatar
+                  name={user.name}
+                  initials={user.name.trim().charAt(0).toUpperCase() || "?"}
+                  avatarUrl={user.avatar_url}
+                  size="sm"
+                />
+              </Link>
+            ) : (
+              <ActionLink href="/login">{labels.getStarted}</ActionLink>
             )}
-            <ActionLink href={ctaHref}>{user ? labels.dashboard : labels.getStarted}</ActionLink>
           </div>
         </div>
       </header>

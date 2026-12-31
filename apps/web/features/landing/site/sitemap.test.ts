@@ -57,8 +57,9 @@ describe("site map", () => {
     for (const link of internalLinks(navLinks())) {
       expect(isLiveRoute(link.href), `${link.label} → ${link.href}`).toBe(true);
     }
+    // Product held only unreleased product pages plus the withdrawn pricing
+    // page, so the whole column drops out of non-preview builds.
     expect(buildFooterGroups("/docs", nav).map((group) => group.title)).toEqual([
-      nav.product,
       nav.resources,
       nav.company,
       nav.trust,
@@ -81,7 +82,7 @@ describe("site map", () => {
   it("withholds the metadata of unreleased pages", () => {
     const metadata = { title: "Security" };
     expect(liveMetadata("/security", metadata)).toEqual({});
-    expect(liveMetadata("/pricing", metadata)).toBe(metadata);
+    expect(liveMetadata("/pricing", metadata)).toEqual({});
     expect(liveMetadata("/about", metadata)).toBe(metadata);
   });
 

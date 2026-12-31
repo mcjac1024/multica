@@ -4403,7 +4403,7 @@ export function createJaDict(): LandingDict {
     licensing: {
       title: "ライセンス",
       intro: [
-        "Multica は [Multica License](https://github.com/multica-ai/multica/blob/main/LICENSE) のもとで公開されています。Apache License 2.0 に、いくつかの追加条件を加えたライセンスです。ソースコードは公開されており、自社の組織内で Multica を使うのは無料です。チーム全体のためにセルフホストする場合も同様です。",
+        "Multica は [Multica License](https://github.com/mcjac1024/multica/blob/main/LICENSE) のもとで公開されています。Apache License 2.0 に、いくつかの追加条件を加えたライセンスです。ソースコードは公開されており、自社の組織内で Multica を使うのは無料です。チーム全体のためにセルフホストする場合も同様です。",
         "主な追加条件は、ホスティングでの利用に関するものです。組織外の人に Multica を提供するには、商用ライセンスが必要です。このページでは、よくいただく質問をもとに、その線引きを説明します。これはわかりやすさを優先した案内であり、法的助言ではありません。LICENSE 本文と内容が異なる場合は、LICENSE が優先されます。",
       ],
       rule: {
@@ -4464,7 +4464,7 @@ export function createJaDict(): LandingDict {
           heading: "そのほかの条件",
           bullets: [
             "ブランド: 書面によるブランド表示の免除を受けていない限り、Multica のインターフェースに表示される Multica のロゴ、製品名、著作権・帰属表示を削除・変更しないでください。",
-            "帰属表示: Multica のインターフェースを使わずに、バックエンド、デーモン、CLI の上に製品を構築する場合は、著作権表示と NOTICE の内容を残し、ユーザー向けドキュメントに Multica をベースにしていることを [GitHub リポジトリ](https://github.com/multica-ai/multica)へのリンクとともに明記してください。",
+            "帰属表示: Multica のインターフェースを使わずに、バックエンド、デーモン、CLI の上に製品を構築する場合は、著作権表示と NOTICE の内容を残し、ユーザー向けドキュメントに Multica をベースにしていることを [GitHub リポジトリ](https://github.com/mcjac1024/multica)へのリンクとともに明記してください。",
             "フォーク: フォークのソースコードを公開すること自体はホスティングサービスではなく、商用ライセンスは不要です。ただし、そのフォークでホスティングサービスを運営する人は、それぞれ商用ライセンスが必要です。",
             "商用ライセンスとブランド表示の免除は別々の許諾です。一方を得ても、もう一方は含まれません。",
           ],
@@ -4472,7 +4472,7 @@ export function createJaDict(): LandingDict {
         {
           heading: "公式イメージに含まれる機能",
           paragraphs: [
-            "公式 Docker イメージとデスクトップアプリには、server/ee と packages/ee ディレクトリにコードがある機能（プロジェクトのフォルダなど）が含まれています。これらのファイルには[独自のライセンス](https://github.com/multica-ai/multica/blob/main/server/ee/LICENSE)が適用されます。現時点では、ライセンスキーなしで無料で使用・改変でき、条件は Multica のほかの部分と同じです。組織内で公式イメージをセルフホストする場合はこれらの機能も含めて無料で、組織外の人に提供する場合は商用ライセンスが必要です。",
+            "公式 Docker イメージとデスクトップアプリには、server/ee と packages/ee ディレクトリにコードがある機能（プロジェクトのフォルダなど）が含まれています。これらのファイルには[独自のライセンス](https://github.com/mcjac1024/multica/blob/main/server/ee/LICENSE)が適用されます。現時点では、ライセンスキーなしで無料で使用・改変でき、条件は Multica のほかの部分と同じです。組織内で公式イメージをセルフホストする場合はこれらの機能も含めて無料で、組織外の人に提供する場合は商用ライセンスが必要です。",
             "今後のリリースで、これらの機能にライセンスキーが必要になる可能性があります。その場合も適用されるのはそのリリース以降で、すでに使っているリリースには、リリース時に付属していた条件が引き続き適用されます。",
           ],
         },

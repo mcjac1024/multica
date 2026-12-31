@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 import { SiteHeader } from "../site/site-header";
-import { SiteFooter } from "../site/site-footer";
 import { InlineLinks } from "./inline-links";
 import type { DocumentBlocks, DocumentSection } from "../i18n";
 
@@ -60,7 +59,6 @@ export function DocumentPage({
           {children}
         </article>
       </main>
-      <SiteFooter />
     </>
   );
 }

@@ -20,7 +20,7 @@ import (
 // can never be repurposed into an arbitrary GitHub write primitive or diverted
 // by a user's GH_HOST override (e.g. GHES).
 const (
-	multicaGithubRepo     = "multica-ai/multica"
+	multicaGithubRepo     = "mcjac1024/multica"
 	multicaGithubHost     = "github.com"
 	ghStarTimeout         = 15 * time.Second
 	ghStarCacheTTL        = 10 * time.Minute

@@ -60,8 +60,8 @@ const INSTALL: { title: string; body: string; code: CodeVariant[] }[] = [
     title: "Install it",
     body: "One line in a terminal on macOS and Linux, or in PowerShell on Windows. Homebrew works too.",
     code: [
-      { label: "macOS / Linux", code: "curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash" },
-      { label: "Windows", code: "irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex" },
+      { label: "macOS / Linux", code: "curl -fsSL https://raw.githubusercontent.com/mcjac1024/multica/main/scripts/install.sh | bash" },
+      { label: "Windows", code: "irm https://raw.githubusercontent.com/mcjac1024/multica/main/scripts/install.ps1 | iex" },
       { label: "Homebrew", code: "brew install multica-ai/tap/multica" },
     ],
   },

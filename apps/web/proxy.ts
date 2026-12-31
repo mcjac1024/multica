@@ -14,7 +14,7 @@ import {
   stripLandingLocale,
 } from "./lib/landing-locale-path";
 import { runtimeRewriteDestination } from "./config/runtime-urls";
-import { isOfficialMarketingHost } from "./lib/public-host";
+import { isLandingOnlyHost, isOfficialMarketingHost } from "./lib/public-host";
 
 // Old workspace-scoped route segments that existed before the URL refactor
 // (pre-#1131). Any URL with these as the FIRST segment is a legacy URL that
@@ -180,7 +180,7 @@ function routeRequest(req: NextRequest): NextResponse {
     pathname === "/" &&
     hasSession &&
     lastSlug &&
-    !isOfficialMarketingHost(req.nextUrl.hostname)
+    !isLandingOnlyHost(req.nextUrl.hostname)
   ) {
     const url = req.nextUrl.clone();
     url.pathname = `/${lastSlug}/issues`;
