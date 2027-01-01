@@ -489,7 +489,10 @@
     "empty_grouping": "没有匹配的任务",
     "no_value": "未设置",
     "ordered_by": "按 {{field}} 排序",
-    "manual_reorder_hint": "切换到\"手动\"排序后，才能调整同一列内的顺序。"
+    "manual_reorder_hint": "切换到\"手动\"排序后，才能调整同一列内的顺序。",
+    "task_running": "运行",
+    "task_queued": "排队",
+    "task_activity_summary": "{{running}} 个运行中，{{queued}} 个排队中"
   },
   "peek": {
     "panel_label": "任务预览",
