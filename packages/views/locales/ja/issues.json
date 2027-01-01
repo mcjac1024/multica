@@ -492,7 +492,8 @@
     "manual_reorder_hint": "列内の順序を変更するには、並び順を「手動」に切り替えてください。",
     "task_running": "実行中",
     "task_queued": "待機中",
-    "task_activity_summary": "{{running}} 件実行中、{{queued}} 件待機中"
+    "task_activity_summary": "{{running}} 件実行中、{{queued}} 件待機中、{{pending}} 件未処理",
+    "task_pending": "未処理"
   },
   "peek": {
     "panel_label": "タスクのプレビュー",

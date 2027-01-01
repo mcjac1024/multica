@@ -19,9 +19,12 @@ export interface ColumnTaskCounts {
   running: number;
   /** Distinct issues in the column whose tasks are all waiting for a slot. */
   queued: number;
+  /** Issues in the column with no active task at all — the remainder that
+   *  makes the three counts add up to the column's issue count. */
+  pending: number;
 }
 
-export const EMPTY_COLUMN_TASK_COUNTS: ColumnTaskCounts = { running: 0, queued: 0 };
+export const EMPTY_COLUMN_TASK_COUNTS: ColumnTaskCounts = { running: 0, queued: 0, pending: 0 };
 
 /**
  * Counts a board column's task activity by issue, not by task: an issue with
@@ -32,7 +35,8 @@ export function countColumnTaskStates(
   tasks: readonly Pick<AgentTask, "issue_id" | "status">[],
   issueIds: readonly string[],
 ): ColumnTaskCounts {
-  if (issueIds.length === 0 || tasks.length === 0) return EMPTY_COLUMN_TASK_COUNTS;
+  if (issueIds.length === 0) return EMPTY_COLUMN_TASK_COUNTS;
+  if (tasks.length === 0) return { ...EMPTY_COLUMN_TASK_COUNTS, pending: issueIds.length };
   const wanted = new Set(issueIds);
   const running = new Set<string>();
   const queued = new Set<string>();
@@ -42,5 +46,9 @@ export function countColumnTaskStates(
     else if (QUEUED_TASK_STATES.has(task.status)) queued.add(task.issue_id);
   }
   for (const issueId of running) queued.delete(issueId);
-  return { running: running.size, queued: queued.size };
+  return {
+    running: running.size,
+    queued: queued.size,
+    pending: issueIds.length - running.size - queued.size,
+  };
 }

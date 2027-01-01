@@ -490,7 +490,8 @@
     "manual_reorder_hint": "Cambia a la ordenación Manual para reorganizar las tareas dentro de una columna.",
     "task_running": "en ejecución",
     "task_queued": "en cola",
-    "task_activity_summary": "{{running}} en ejecución, {{queued}} en cola"
+    "task_activity_summary": "{{running}} en ejecución, {{queued}} en cola, {{pending}} pendientes",
+    "task_pending": "pendiente"
   },
   "detail": {
     "not_found": "Esta tarea no existe o se ha eliminado de este espacio de trabajo.",

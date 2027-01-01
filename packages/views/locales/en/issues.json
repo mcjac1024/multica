@@ -500,7 +500,8 @@
     "manual_reorder_hint": "Switch to Manual ordering to rearrange issues within a column.",
     "task_running": "running",
     "task_queued": "queued",
-    "task_activity_summary": "{{running}} running, {{queued}} queued"
+    "task_activity_summary": "{{running}} running, {{queued}} queued, {{pending}} pending",
+    "task_pending": "pending"
   },
   "peek": {
     "panel_label": "Issue preview",

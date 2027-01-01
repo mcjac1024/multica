@@ -515,7 +515,8 @@
     "manual_reorder_hint": "Переключитесь на ручной порядок, чтобы переставлять задачи внутри столбца.",
     "task_running": "выполняется",
     "task_queued": "в очереди",
-    "task_activity_summary": "{{running}} выполняется, {{queued}} в очереди"
+    "task_activity_summary": "{{running}} выполняется, {{queued}} в очереди, {{pending}} ожидает",
+    "task_pending": "ожидает"
   },
   "peek": {
     "panel_label": "Превью задачи",

@@ -492,7 +492,8 @@
     "manual_reorder_hint": "열 안의 순서를 바꾸려면 정렬을 '수동'으로 전환하세요.",
     "task_running": "실행 중",
     "task_queued": "대기 중",
-    "task_activity_summary": "{{running}}개 실행 중, {{queued}}개 대기 중"
+    "task_activity_summary": "{{running}}개 실행 중, {{queued}}개 대기 중, {{pending}}개 미처리",
+    "task_pending": "대기"
   },
   "peek": {
     "panel_label": "태스크 미리보기",

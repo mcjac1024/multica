@@ -500,7 +500,8 @@
     "manual_reorder_hint": "Mude para a ordenação Manual para reorganizar tarefas dentro de uma coluna.",
     "task_running": "em execução",
     "task_queued": "na fila",
-    "task_activity_summary": "{{running}} em execução, {{queued}} na fila"
+    "task_activity_summary": "{{running}} em execução, {{queued}} na fila, {{pending}} pendentes",
+    "task_pending": "pendente"
   },
   "peek": {
     "panel_label": "Prévia da tarefa",
