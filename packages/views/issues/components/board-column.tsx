@@ -29,6 +29,7 @@ import { useViewStoreApi } from "@multica/core/issues/stores/view-store-context"
 import { useViewBaseline } from "../surface/view-baseline-context";
 import { StatusHeading } from "./status-heading";
 import { DraggableBoardCard } from "./board-card";
+import { BoardColumnTaskProgress } from "./board-column-progress";
 import type { ChildProgress } from "./list-row";
 import { useT } from "../../i18n";
 import { ActorAvatar } from "../../common/actor-avatar";
@@ -333,6 +334,7 @@ export const BoardColumn = memo(function BoardColumn({
           )}
         </div>
       </div>
+      {status && <BoardColumnTaskProgress issueIds={issueIds} />}
       <div className="relative min-h-[200px] flex-1 rounded-lg">
         <AnimatePresence initial={false}>
           {hint && (
