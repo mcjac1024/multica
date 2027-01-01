@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuthStore } from "@multica/core/auth";
 import { useWorkspaceList } from "@multica/core/workspace";
 import { resolvePostAuthDestination, useHasOnboarded } from "@multica/core/paths";
-import { isOfficialMarketingHost } from "@/lib/public-host";
+import { isLandingOnlyHost } from "@/lib/public-host";
 
 /**
  * Client-side fallback redirect for authenticated visitors on the landing page.
@@ -33,7 +33,7 @@ export function RedirectIfAuthenticated() {
 
   useEffect(() => {
     if (isLoading || !user || !ready) return;
-    if (isOfficialMarketingHost(window.location.hostname)) return;
+    if (isLandingOnlyHost(window.location.hostname)) return;
     router.replace(resolvePostAuthDestination(workspaces, hasOnboarded));
   }, [isLoading, user, ready, workspaces, hasOnboarded, router]);
 

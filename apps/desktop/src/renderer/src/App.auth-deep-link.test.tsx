@@ -152,13 +152,9 @@ vi.mock("./platform/i18n-adapter", () => ({
     persist: vi.fn(),
   }),
 }));
-vi.mock("./platform/client-usage-reporter", () => ({
-  DesktopClientUsageReporter: () => null,
-}));
 vi.mock("./platform/diagnostic-route-reporter", () => ({
   DiagnosticRouteReporter: () => null,
 }));
-vi.mock("./freeze-flush", () => ({ flushFreezeBreadcrumb: vi.fn() }));
 vi.mock("./platform/auth-session-bridge", () => ({
   DesktopAuthSessionBridge: () => null,
 }));

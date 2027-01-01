@@ -1,4 +1,4 @@
-import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import {
   buildAiVisitRecord,
   prefersMarkdown,
@@ -69,7 +69,7 @@ function routeLocale(request: NextRequest): NextResponse {
   return NextResponse.next();
 }
 
-export function proxy(request: NextRequest, event?: NextFetchEvent) {
+export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const markdownPath = markdownRewritePath(pathname, prefersMarkdown(request.headers.get("accept")));
   const response = markdownPath
@@ -87,7 +87,6 @@ export function proxy(request: NextRequest, event?: NextFetchEvent) {
       format,
       status: response.headers.has("location") ? response.status : null,
     }),
-    { env: process.env, waitUntil: event && ((promise) => event.waitUntil(promise)) },
   );
   return response;
 }

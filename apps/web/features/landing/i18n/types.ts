@@ -85,7 +85,6 @@ export type SiteDict = {
     menu: string;
     /** `{count}` is the formatted star count. */
     githubStars: string;
-    logIn: string;
     getStarted: string;
     dashboard: string;
   };
@@ -100,7 +99,7 @@ export type SiteDict = {
   };
   /** The bar offering a visitor's browser language on the English pages, written in that language. */
   localeSuggestion: { message: string; action: string; dismiss: string };
-  cta: { title: string; lead: string; getStarted: string; bookDemo: string };
+  cta: { title: string; lead: string; getStarted: string };
 };
 
 /** A workflow the hero board plays: its project, its statuses by key, and its issues' titles by issue key. */
@@ -231,7 +230,6 @@ export type HomeDict = {
     downloadFor: string;
     /** `{platforms}` lists the other builds, e.g. "Intel · Windows · Linux". */
     alsoFor: string;
-    bookDemo: string;
     workflowGroup: string;
     workflows: { ship: HeroWorkflow; triage: HeroWorkflow; checks: HeroWorkflow };
   };

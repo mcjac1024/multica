@@ -497,7 +497,11 @@
     "empty_grouping": "Aucune tâche correspondante",
     "no_value": "Aucune valeur",
     "ordered_by": "Tableau trié par {{field}}",
-    "manual_reorder_hint": "Passez au tri Manuel pour réorganiser les tâches dans une colonne."
+    "manual_reorder_hint": "Passez au tri Manuel pour réorganiser les tâches dans une colonne.",
+    "task_running": "en cours",
+    "task_queued": "en file",
+    "task_activity_summary": "{{running}} en cours, {{queued}} en file, {{pending}} en attente",
+    "task_pending": "en attente"
   },
   "peek": {
     "panel_label": "Aperçu de la tâche",

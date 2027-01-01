@@ -13,6 +13,8 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
+  // Standalone output for the self-hosted docs container (Dockerfile.docs).
+  ...(process.env.STANDALONE === "true" ? { output: "standalone" } : {}),
   // Otherwise `next dev` writes a generic apps/docs/AGENTS.md; agent guidance
   // lives in the root AGENTS.md.
   agentRules: false,

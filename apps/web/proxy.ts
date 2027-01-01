@@ -1,4 +1,4 @@
-import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { buildAiVisitRecord, reportAiVisit, type AiVisitFormat } from "@multica/core/ai-traffic";
 import { LOCALE_COOKIE, type SupportedLocale } from "@multica/core/i18n";
 import {
@@ -14,7 +14,7 @@ import {
   stripLandingLocale,
 } from "./lib/landing-locale-path";
 import { runtimeRewriteDestination } from "./config/runtime-urls";
-import { isOfficialMarketingHost } from "./lib/public-host";
+import { isLandingOnlyHost, isOfficialMarketingHost } from "./lib/public-host";
 
 // Old workspace-scoped route segments that existed before the URL refactor
 // (pre-#1131). Any URL with these as the FIRST segment is a legacy URL that
@@ -94,10 +94,11 @@ const CRAWLER_FILES: Readonly<Record<string, AiVisitFormat>> = {
 };
 
 // AI visits to the public site, recorded on the official host only so
-// self-hosted instances stay quiet; retained in PostHog when configured. `/docs` is logged by the docs app.
+// self-hosted instances stay quiet; logged locally, never sent externally.
+// `/docs` is logged by the docs app.
 // `next start` reports its own bind address as `nextUrl.hostname`, so the
 // Host header decides; a spoofed one can only add a log line.
-function recordAiVisit(req: NextRequest, response: NextResponse, event?: NextFetchEvent) {
+function recordAiVisit(req: NextRequest, response: NextResponse) {
   const { pathname } = req.nextUrl;
   const host = req.headers.get("host")?.replace(/:\d+$/, "") ?? req.nextUrl.hostname;
   if (!isOfficialMarketingHost(host)) return;
@@ -112,7 +113,6 @@ function recordAiVisit(req: NextRequest, response: NextResponse, event?: NextFet
       format,
       status: response.headers.has("location") ? response.status : null,
     }),
-    { env: process.env, waitUntil: event && ((promise) => event.waitUntil(promise)) },
   );
 }
 
@@ -120,7 +120,7 @@ function recordAiVisit(req: NextRequest, response: NextResponse, event?: NextFet
 // NextResponse / cookies / matcher) is identical; the only behavioral
 // change is the runtime — proxy is forced to nodejs and cannot opt into
 // edge.
-export function proxy(req: NextRequest, event?: NextFetchEvent) {
+export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const runtimeDestination = runtimeRewriteDestination(pathname, process.env);
   if (runtimeDestination) {
@@ -130,7 +130,7 @@ export function proxy(req: NextRequest, event?: NextFetchEvent) {
   }
 
   const response = CRAWLER_FILES[pathname] ? NextResponse.next() : routeRequest(req);
-  recordAiVisit(req, response, event);
+  recordAiVisit(req, response);
   return response;
 }
 
@@ -180,7 +180,7 @@ function routeRequest(req: NextRequest): NextResponse {
     pathname === "/" &&
     hasSession &&
     lastSlug &&
-    !isOfficialMarketingHost(req.nextUrl.hostname)
+    !isLandingOnlyHost(req.nextUrl.hostname)
   ) {
     const url = req.nextUrl.clone();
     url.pathname = `/${lastSlug}/issues`;

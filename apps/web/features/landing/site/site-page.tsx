@@ -11,7 +11,6 @@ import {
   focusRing,
 } from "./primitives";
 import { CtaBand } from "./cta-band";
-import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 import type { PageGroup, SitePage as SitePageEntry } from "./sitemap";
 
@@ -22,7 +21,6 @@ export function SitePage({ children }: { children: ReactNode }) {
     <>
       <SiteHeader />
       <main className="bg-site-canvas text-site-ink">{children}</main>
-      <SiteFooter />
     </>
   );
 }
@@ -112,9 +110,6 @@ export function PlaceholderPage({ eyebrow, page }: { eyebrow: string; page: Site
           <>
             <ActionLink href="/login" size="lg">
               Get started
-            </ActionLink>
-            <ActionLink href="/contact-sales" size="lg" tone="secondary">
-              Book a demo
             </ActionLink>
           </>
         }

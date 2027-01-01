@@ -80,6 +80,8 @@ import type {
   TelegramInstallation,
   ListTelegramInstallationsResponse,
   RedeemTelegramBindingTokenResponse,
+  ChannelBindingPreview,
+  ListMyChannelBindingsResponse,
   GitHubConnectResponse,
   IssuePullRequestsResponse,
   IssueEnvironmentsResponse,
@@ -137,6 +139,7 @@ import type {
   AccountDeletionBlocker,
   AccountDeletionPreflight,
   TwoFactorChallenge,
+  InstructionChange,
   RunVerification,
   TwoFactorStatus,
 } from "../types";
@@ -3863,10 +3866,6 @@ export const UserSchema = z.object({
   // value degrades to that state instead of discarding the whole user.
   whats_new_seen_version: z.string().nullable().optional().catch(undefined),
   layout_tour_seen_at: z.string().nullable().optional().catch(undefined),
-  // Same "absent means unsupported" contract as above.
-  star_prompt_shown_count: z.number().int().nonnegative().optional().catch(undefined),
-  star_prompt_last_shown_at: z.string().nullable().optional().catch(undefined),
-  star_prompt_starred_at: z.string().nullable().optional().catch(undefined),
   created_at: z.string().default(""),
   updated_at: z.string().default(""),
 }).loose();
@@ -4118,6 +4117,20 @@ export const RunVerificationSchema = z
         })
         .loose(),
     ),
+  })
+  .loose();
+
+// Both texts are required: what is on screen has to be what a confirmation
+// puts into effect, so a change without them is never shown.
+export const InstructionChangeSchema: z.ZodType<InstructionChange> = z
+  .object({
+    id: z.string().min(1),
+    agent_id: z.string().min(1),
+    agent_name: z.string().catch(""),
+    submitted_by_agent_id: z.string().catch(""),
+    before: z.string(),
+    after: z.string(),
+    outdated: z.boolean().catch(false),
   })
   .loose();
 
@@ -5786,6 +5799,39 @@ export const EMPTY_REDEEM_TELEGRAM_BINDING_TOKEN_RESPONSE: RedeemTelegramBinding
   telegram_user_id: "",
 };
 
+export const ChannelBindingPreviewSchema = z.object({
+  channel_user_id: z.string().default(""),
+  channel_user_name: z.string().default(""),
+  workspace_name: z.string().default(""),
+  agent_name: z.string().default(""),
+}).loose();
+
+export const EMPTY_CHANNEL_BINDING_PREVIEW: ChannelBindingPreview = {
+  channel_user_id: "",
+  channel_user_name: "",
+  workspace_name: "",
+  agent_name: "",
+};
+
+const MyChannelBindingSchema = z.object({
+  id: z.string(),
+  workspace_id: z.string().default(""),
+  workspace_name: z.string().default(""),
+  channel_type: z.string().default(""),
+  channel_user_id: z.string().default(""),
+  channel_user_name: z.string().default(""),
+  agent_name: z.string().default(""),
+  bound_at: z.string().default(""),
+}).loose();
+
+export const ListMyChannelBindingsResponseSchema = z.object({
+  bindings: z.array(MyChannelBindingSchema),
+}).loose();
+
+export const EMPTY_LIST_MY_CHANNEL_BINDINGS_RESPONSE: ListMyChannelBindingsResponse = {
+  bindings: [],
+};
+
 // Skills. Introduced for `POST /api/skills/:id/refresh` (update a skill from
 // its imported source). `config` stays a loose record: the server owns the
 // `origin` provenance shape and may extend it freely.
@@ -6543,15 +6589,6 @@ export const ListMcpCallLogsResponseSchema = z.object({
   next_cursor: z.string().optional(),
   can_view_workspace: z.boolean().optional().catch(false).default(false),
 }).loose();
-
-export const GithubStarCheckResponseSchema = z.object({
-  status: z.enum(["starred", "not_starred", "unavailable"]).catch("unavailable"),
-  probe_token: z.string().min(1).optional().catch(undefined),
-});
-
-export const GithubStarActionResponseSchema = z.object({
-  ok: z.boolean().catch(false),
-});
 
 export const RecentDesktopClientSchema = z.object({
   os: z.string(),

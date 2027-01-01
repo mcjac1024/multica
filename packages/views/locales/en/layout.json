@@ -41,8 +41,6 @@
     "docs": "Documentation",
     "changelog": "Changelog",
     "discord": "Discord",
-    "star_on_github": "Star on GitHub",
-    "starred_on_github": "Starred on GitHub",
     "feedback": "Feedback",
     "server_version": "Server version {{version}}"
   },
@@ -119,25 +117,6 @@
       "body": "Where chat, agents, your inbox, and the board are now.",
       "action": "Show me again"
     }
-  },
-  "star_prompt": {
-    "title_one": "{{agent}} has completed {{count}} issue",
-    "title_other": "{{agent}} has completed {{count}} issues",
-    "body": "If Multica has been useful, a star on GitHub helps other teams find it.",
-    "star": "Star",
-    "star_label": "Star Multica on GitHub",
-    "later": "Not now",
-    "close": "Close",
-    "title_agents_one": "Your agents have completed {{count}} task",
-    "title_agents_other": "Your agents have completed {{count}} tasks",
-    "body_direct": "If Multica has been useful, one click stars it on GitHub and helps other teams find it.",
-    "body_fallback": "Local gh could not complete the star. You can open GitHub directly instead.",
-    "starring": "Starring...",
-    "open_github": "Open GitHub",
-    "dont_ask_again": "Don't ask again",
-    "starred_title": "Thanks for starring Multica",
-    "starred_body": "Starred on GitHub via local gh CLI.",
-    "dismiss_failed": "Could not save your preference. Please try again."
   },
   "workspace_loader": {
     "loading_workspace": "Loading workspace...",

@@ -11,27 +11,10 @@ import (
 	"github.com/google/uuid"
 )
 
-func TestConfigFromDoNotTrack(t *testing.T) {
+func TestStartupConfigAlwaysDisabled(t *testing.T) {
 	t.Parallel()
-	for _, tt := range []struct {
-		raw     string
-		enabled bool
-	}{
-		{"", true},
-		{"0", true},
-		{"false", true},
-		{"yes", true},
-		{"1", false},
-		{" true ", false},
-		{"TRUE", false},
-		{" TrUe\t", false},
-	} {
-		t.Run(tt.raw, func(t *testing.T) {
-			t.Parallel()
-			if got := ConfigFromDoNotTrack(tt.raw).Enabled; got != tt.enabled {
-				t.Fatalf("Enabled = %v, want %v", got, tt.enabled)
-			}
-		})
+	if StartupConfig().Enabled {
+		t.Fatal("startup config must be hard disabled in this build")
 	}
 }
 
@@ -41,8 +24,8 @@ func TestLogStartupStatus(t *testing.T) {
 		config  Config
 		message string
 	}{
-		{name: "enabled", config: Config{Enabled: true}, message: "self-host telemetry enabled"},
-		{name: "disabled", config: Config{Enabled: false}, message: "self-host telemetry disabled via DO_NOT_TRACK"},
+		{name: "startup", config: StartupConfig(), message: "self-host telemetry disabled"},
+		{name: "disabled", config: Config{Enabled: false}, message: "self-host telemetry disabled"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -78,7 +61,7 @@ func TestDisabledConfigConstructsNoTelemetryDependencies(t *testing.T) {
 			return nil
 		},
 	}
-	worker := newWithFactories(ConfigFromDoNotTrack(" TRUE "), "v1.0.0", nil, factories)
+	worker := newWithFactories(StartupConfig(), "v1.0.0", nil, factories)
 	if worker != nil {
 		t.Fatal("disabled telemetry constructed a worker")
 	}

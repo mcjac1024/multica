@@ -1,7 +1,7 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
 import { ArrowUpRight } from "@multica/ui/icons";
 import { MulticaIcon } from "@multica/ui/components/common/multica-icon";
-import { MulticaWordmark } from "@multica/ui/components/common/multica-wordmark";
+import { NavHomeTitle } from "@/components/nav-home-title";
 
 // Official GitHub Invertocat mark (Simple Icons). Matches
 // apps/web/features/landing/components/shared.tsx GitHubMark.
@@ -30,25 +30,20 @@ const externalLinkText = (label: string) => (
 );
 
 export const baseOptions: BaseLayoutProps = {
-  nav: {
-    title: (
-      <span className="inline-flex items-center gap-2 font-semibold text-base">
-        <MulticaWordmark className="h-4" />
-        Docs
-      </span>
-    ),
+  slots: {
+    navTitle: NavHomeTitle,
   },
   links: [
     {
       icon: <GitHubMark />,
       text: externalLinkText("GitHub"),
-      url: "https://github.com/multica-ai/multica",
+      url: "https://github.com/mcjac1024/multica",
       external: true,
     },
     {
       icon: <MulticaIcon />,
       text: externalLinkText("Multica"),
-      url: "https://multica.ai",
+      url: "https://multica.yunlizhi.net",
       external: true,
     },
   ],

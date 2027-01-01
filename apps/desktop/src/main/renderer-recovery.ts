@@ -21,8 +21,8 @@ type RendererRecoveryOptions = {
   /**
    * Persist a freeze/crash breadcrumb to disk. The renderer can't report a
    * true hang or process death itself (blocked / gone), so the main process
-   * writes it here and the next renderer boot flushes it to telemetry. Omit
-   * in dev to keep field telemetry clean.
+   * writes it here as a local diagnostic record; nothing is uploaded. Omit
+   * in dev to keep the record meaningful.
    */
   persistBreadcrumb?: (payload: ReloadPromptPayload) => void;
   /**

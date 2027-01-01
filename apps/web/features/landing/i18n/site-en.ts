@@ -92,7 +92,6 @@ export const enSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       docs: "Docs",
       menu: "Menu",
       githubStars: "GitHub, {count} stars",
-      logIn: "Sign in",
       getStarted: "Get started",
       dashboard: "Dashboard",
     },
@@ -112,7 +111,6 @@ export const enSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       title: "Put your first agent to work today",
       lead: "Connect the agents you already use and give one its first issue.",
       getStarted: "Get started",
-      bookDemo: "Book a demo",
     },
   },
   home: {
@@ -122,7 +120,6 @@ export const enSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       download: "Download",
       downloadFor: "Download for {os}",
       alsoFor: "Also for {platforms}",
-      bookDemo: "Book a demo",
       workflowGroup: "Workflow",
       workflows: {
         ship: {

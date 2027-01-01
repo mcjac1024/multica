@@ -35,9 +35,6 @@ function signIn(user: Partial<User> = {}) {
       whats_new_seen_version: latest!.version,
       onboarded_at: "2026-11-14T08:00:00Z",
       onboarding_questionnaire: { source: ["friend"] },
-      star_prompt_shown_count: 0,
-      star_prompt_last_shown_at: null,
-      star_prompt_starred_at: null,
       ...user,
     },
   });
@@ -91,7 +88,6 @@ describe("ActionsPanel", () => {
     for (const [title, kind] of [
       ["Show deck", "whats-new"],
       ["Run check now", "whats-new-check"],
-      ["Show star card", "star"],
       ["Open survey", "survey"],
     ] as const) {
       fireEvent.click(screen.getByRole("button", { name: `Run ${title}` }));
@@ -99,7 +95,6 @@ describe("ActionsPanel", () => {
     }
     expect(useDevActionsStore.getState().recent).toEqual([
       "source-survey/open",
-      "star-card/show",
       "whats-new-deck/check",
       "whats-new-deck/show",
     ]);
@@ -110,18 +105,17 @@ describe("ActionsPanel", () => {
   });
 
   it("starts the prompt session over", () => {
-    useSessionPromptStore.setState({ prompted: true, deckDealt: true, corner: "star" });
+    useSessionPromptStore.setState({ prompted: true, deckDealt: true, corner: "trial" });
     wrap(<ActionsPanel wsId="ws-1" onClose={vi.fn()} />);
-    expect(status("Prompt session")).toHaveTextContent("star holds the corner");
+    expect(status("Prompt session")).toHaveTextContent("trial holds the corner");
     fireEvent.click(screen.getByRole("button", { name: "Run Reset session" }));
-    expect(useSessionPromptStore.getState()).toMatchObject({ prompted: false, deckDealt: false, corner: "star" });
+    expect(useSessionPromptStore.getState()).toMatchObject({ prompted: false, deckDealt: false, corner: "trial" });
   });
 
   it("disables workspace actions outside a workspace and says why", () => {
     wrap(<ActionsPanel wsId={null} onClose={vi.fn()} />);
     expect(screen.getByRole("button", { name: "Run Show deck" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Run Open survey" })).toBeDisabled();
-    expect(feature("Star card").getByText("needs a workspace")).toBeInTheDocument();
     expect(status("What's new deck")).toHaveTextContent("no workspace open");
   });
 
@@ -141,10 +135,12 @@ describe("ActionsPanel", () => {
 
   it("moves the highlight with the arrow keys", () => {
     wrap(<ActionsPanel wsId="ws-1" onClose={vi.fn()} />);
-    fireEvent.change(search(), { target: { value: "show" } });
+    fireEvent.change(search(), { target: { value: "deck" } });
+    // "Show deck" ranks first (title match); ArrowDown moves to "Run check
+    // now" (feature-title match), and Enter runs the highlighted one.
     fireEvent.keyDown(search(), { key: "ArrowDown" });
     fireEvent.keyDown(search(), { key: "Enter" });
-    expect(useDevPromptStore.getState().request?.kind).toBe("star");
+    expect(useDevPromptStore.getState().request?.kind).toBe("whats-new-check");
   });
 
   it("lists another group's features", () => {
@@ -159,11 +155,11 @@ describe("DevActions", () => {
   it("puts pinned actions on the toolbar", () => {
     wrap(<DevActions wsId="ws-1" />);
     fireEvent.click(screen.getByTestId("dev-toolbar-actions"));
-    fireEvent.click(screen.getByRole("button", { name: "Pin Show star card" }));
-    expect(useDevActionsStore.getState().pinned).toEqual(["star-card/show"]);
+    fireEvent.click(screen.getByRole("button", { name: "Pin Show deck" }));
+    expect(useDevActionsStore.getState().pinned).toEqual(["whats-new-deck/show"]);
 
-    fireEvent.click(screen.getByRole("button", { name: "Show star card" }));
-    expect(useDevPromptStore.getState().request?.kind).toBe("star");
+    fireEvent.click(screen.getByRole("button", { name: "Show deck" }));
+    expect(useDevPromptStore.getState().request?.kind).toBe("whats-new");
   });
 
   it("toggles the panel with the shortcut", () => {

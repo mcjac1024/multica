@@ -47,11 +47,11 @@ describe("docsAlternates", () => {
     const { docsAlternates } = await import("./site");
 
     expect(docsAlternates(["agents"])).toEqual({
-      canonical: "https://www.multica.ai/docs/agents",
+      canonical: "https://multica.yunlizhi.net/docs/agents",
       languages: {
-        en: "https://www.multica.ai/docs/agents",
-        zh: "https://www.multica.ai/docs/zh/agents",
-        "x-default": "https://www.multica.ai/docs/agents",
+        en: "https://multica.yunlizhi.net/docs/agents",
+        zh: "https://multica.yunlizhi.net/docs/zh/agents",
+        "x-default": "https://multica.yunlizhi.net/docs/agents",
       },
     });
   });
@@ -67,12 +67,12 @@ describe("docsAlternates", () => {
     const { docsAlternates } = await import("./site");
 
     expect(docsAlternates(["agents"])).toEqual({
-      canonical: "https://www.multica.ai/docs/agents",
+      canonical: "https://multica.yunlizhi.net/docs/agents",
       languages: {
-        en: "https://www.multica.ai/docs/agents",
-        zh: "https://www.multica.ai/docs/zh/agents",
-        ko: "https://www.multica.ai/docs/ko/agents",
-        "x-default": "https://www.multica.ai/docs/agents",
+        en: "https://multica.yunlizhi.net/docs/agents",
+        zh: "https://multica.yunlizhi.net/docs/zh/agents",
+        ko: "https://multica.yunlizhi.net/docs/ko/agents",
+        "x-default": "https://multica.yunlizhi.net/docs/agents",
       },
     });
   });
@@ -82,12 +82,12 @@ describe("docsAlternates", () => {
     const { docsAlternates } = await import("./site");
 
     expect(docsAlternates(["agents"])).toEqual({
-      canonical: "https://www.multica.ai/docs/agents",
+      canonical: "https://multica.yunlizhi.net/docs/agents",
       languages: {
-        en: "https://www.multica.ai/docs/agents",
-        zh: "https://www.multica.ai/docs/zh/agents",
-        ja: "https://www.multica.ai/docs/ja/agents",
-        "x-default": "https://www.multica.ai/docs/agents",
+        en: "https://multica.yunlizhi.net/docs/agents",
+        zh: "https://multica.yunlizhi.net/docs/zh/agents",
+        ja: "https://multica.yunlizhi.net/docs/ja/agents",
+        "x-default": "https://multica.yunlizhi.net/docs/agents",
       },
     });
   });
@@ -97,12 +97,12 @@ describe("docsAlternates", () => {
     const { docsAlternates } = await import("./site");
 
     expect(docsAlternates(["agents"])).toEqual({
-      canonical: "https://www.multica.ai/docs/agents",
+      canonical: "https://multica.yunlizhi.net/docs/agents",
       languages: {
-        en: "https://www.multica.ai/docs/agents",
-        zh: "https://www.multica.ai/docs/zh/agents",
-        "zh-Hant": "https://www.multica.ai/docs/zh-Hant/agents",
-        "x-default": "https://www.multica.ai/docs/agents",
+        en: "https://multica.yunlizhi.net/docs/agents",
+        zh: "https://multica.yunlizhi.net/docs/zh/agents",
+        "zh-Hant": "https://multica.yunlizhi.net/docs/zh-Hant/agents",
+        "x-default": "https://multica.yunlizhi.net/docs/agents",
       },
     });
   });
@@ -112,12 +112,12 @@ describe("docsAlternates", () => {
     const { docsAlternates } = await import("./site");
 
     expect(docsAlternates(["agents"])).toEqual({
-      canonical: "https://www.multica.ai/docs/agents",
+      canonical: "https://multica.yunlizhi.net/docs/agents",
       languages: {
-        en: "https://www.multica.ai/docs/agents",
-        zh: "https://www.multica.ai/docs/zh/agents",
-        fr: "https://www.multica.ai/docs/fr/agents",
-        "x-default": "https://www.multica.ai/docs/agents",
+        en: "https://multica.yunlizhi.net/docs/agents",
+        zh: "https://multica.yunlizhi.net/docs/zh/agents",
+        fr: "https://multica.yunlizhi.net/docs/fr/agents",
+        "x-default": "https://multica.yunlizhi.net/docs/agents",
       },
     });
   });
@@ -127,12 +127,12 @@ describe("docsAlternates", () => {
     const { docsAlternates } = await import("./site");
 
     expect(docsAlternates(["agents"])).toEqual({
-      canonical: "https://www.multica.ai/docs/agents",
+      canonical: "https://multica.yunlizhi.net/docs/agents",
       languages: {
-        en: "https://www.multica.ai/docs/agents",
-        zh: "https://www.multica.ai/docs/zh/agents",
-        "pt-BR": "https://www.multica.ai/docs/pt-BR/agents",
-        "x-default": "https://www.multica.ai/docs/agents",
+        en: "https://multica.yunlizhi.net/docs/agents",
+        zh: "https://multica.yunlizhi.net/docs/zh/agents",
+        "pt-BR": "https://multica.yunlizhi.net/docs/pt-BR/agents",
+        "x-default": "https://multica.yunlizhi.net/docs/agents",
       },
     });
   });
@@ -141,11 +141,11 @@ describe("docsAlternates", () => {
     const { docsAlternates } = await import("./site");
 
     expect(docsAlternates([])).toEqual({
-      canonical: "https://www.multica.ai/docs",
+      canonical: "https://multica.yunlizhi.net/docs",
       languages: {
-        en: "https://www.multica.ai/docs",
-        zh: "https://www.multica.ai/docs/zh",
-        "x-default": "https://www.multica.ai/docs",
+        en: "https://multica.yunlizhi.net/docs",
+        zh: "https://multica.yunlizhi.net/docs/zh",
+        "x-default": "https://multica.yunlizhi.net/docs",
       },
     });
   });

@@ -35,10 +35,6 @@ import type {
   ThemeFolderWriteResult,
 } from "../shared/theme-folder";
 import type {
-  GithubStarActionResult,
-  GithubStarCheckResult,
-} from "../shared/github-star";
-import type {
   WorkspacePathOptions,
   WorkspacePathRequest,
 } from "../shared/workspace-window";
@@ -72,12 +68,12 @@ interface DesktopAPI {
   runtimeConfig: RuntimeConfigResult;
   /** Main tabbed window or a dedicated issue-only window. */
   windowContext: DesktopWindowContext;
-  /** Read any freeze/crash breadcrumb from a previous session, so the renderer
-   *  can flush it to telemetry on boot. Null when nothing's pending. Reading
-   *  does not consume it — acknowledge with `ackFreeze`. */
+  /** Read any freeze/crash breadcrumb from a previous session (local
+   *  diagnostics only — nothing is uploaded). Null when nothing's pending.
+   *  Reading does not consume it — acknowledge with `ackFreeze`. */
   getLastFreeze: () => FreezeBreadcrumb | null;
-  /** Retire the breadcrumb with this exact timestamp once its event has been
-   *  handed to analytics. Unacknowledged breadcrumbs are retried next boot. */
+  /** Retire the breadcrumb with this exact timestamp once it has been
+   *  handled. Unacknowledged breadcrumbs survive to the next boot. */
   ackFreeze: (ts: number) => void;
   /** Report the resolved account identity so stale issue windows can close. */
   reportAuthSession: (userId: string | null) => void;
@@ -178,10 +174,6 @@ interface DesktopAPI {
      *  Drives the worktree execution-mode option in the resource UI. */
     is_git_repo?: boolean;
   }>;
-  /** Check whether the local gh CLI has already starred Multica. */
-  checkGithubStar: () => Promise<GithubStarCheckResult>;
-  /** Star Multica directly through the user's local gh CLI. */
-  starGithubRepo: () => Promise<GithubStarActionResult>;
   /** Read every theme in the themes folder in user data, and start watching it. */
   readThemeFolder: () => Promise<ThemeFolderSnapshot>;
   /** Called once a change in the themes folder settles. Returns an unsubscribe function. */

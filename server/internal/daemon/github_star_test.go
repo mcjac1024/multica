@@ -61,7 +61,7 @@ func TestGithubStarServiceCheckAndCache(t *testing.T) {
 	if got := svc.Check(context.Background()); got != protocol.GithubStarStatusStarred {
 		t.Fatalf("Check() = %q, want %q", got, protocol.GithubStarStatusStarred)
 	}
-	wantArgs := []string{"api", "--hostname", "github.com", "--include", "user/starred/multica-ai/multica"}
+	wantArgs := []string{"api", "--hostname", "github.com", "--include", "user/starred/mcjac1024/multica"}
 	if gotName != "gh" || !reflect.DeepEqual(gotArgs, wantArgs) {
 		t.Fatalf("exec = (%q, %v), want (gh, %v)", gotName, gotArgs, wantArgs)
 	}

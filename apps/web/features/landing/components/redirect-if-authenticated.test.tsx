@@ -33,7 +33,7 @@ vi.mock("@multica/core/paths", () => ({
 }));
 
 vi.mock("@/lib/public-host", () => ({
-  isOfficialMarketingHost: () => false,
+  isLandingOnlyHost: () => false,
 }));
 
 import { RedirectIfAuthenticated } from "./redirect-if-authenticated";

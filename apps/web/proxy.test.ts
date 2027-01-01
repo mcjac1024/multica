@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
-import { NextRequest, type NextFetchEvent } from "next/server";
+import { NextRequest } from "next/server";
 import { MULTICA_LOCALE_HEADER } from "./lib/locale-routing";
 import { config, proxy } from "./proxy";
 
@@ -126,6 +126,22 @@ describe("proxy legacy workspace route redirects", () => {
       expect(redirectLocation("/", sessionCookies, host)).toBeNull();
     },
   );
+
+  it("does not redirect root on a self-hosted host listed in MULTICA_MARKETING_HOSTS", () => {
+    const previous = process.env.MULTICA_MARKETING_HOSTS;
+    process.env.MULTICA_MARKETING_HOSTS = "multica.yunlizhi.net";
+    try {
+      expect(
+        redirectLocation("/", sessionCookies, "multica.yunlizhi.net"),
+      ).toBeNull();
+      expect(redirectLocation("/", sessionCookies)).toBe(
+        "https://app.multica.test/acme/issues",
+      );
+    } finally {
+      if (previous === undefined) delete process.env.MULTICA_MARKETING_HOSTS;
+      else process.env.MULTICA_MARKETING_HOSTS = previous;
+    }
+  });
 
   it("still redirects explicit legacy app routes on the public marketing host", () => {
     expect(redirectLocation("/issues/ABC-123", sessionCookies, "multica.ai")).toBe(
@@ -422,19 +438,18 @@ describe("proxy AI visit log", () => {
     expect(loggedLines(info)).toEqual([expect.objectContaining({ path: "/llms.txt", agent: "ClaudeBot" })]);
   });
 
-  it("retains visits in PostHog after the response when a key is configured", () => {
-    vi.spyOn(console, "info").mockImplementation(() => {});
+  it("logs AI visits locally and never sends them to PostHog, even with a key configured", () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
     vi.stubEnv("POSTHOG_API_KEY", "phc_test");
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}"));
-    const waitUntil = vi.fn();
     try {
       const req = new NextRequest("https://www.multica.ai/llms.txt", { headers: { "user-agent": CLAUDE_BOT } });
-      proxy(req, { waitUntil } as unknown as NextFetchEvent);
+      proxy(req);
     } finally {
       vi.unstubAllEnvs();
     }
-    expect(waitUntil).toHaveBeenCalledWith(expect.any(Promise));
-    expect(fetchMock).toHaveBeenCalledWith("https://us.i.posthog.com/batch/", expect.anything());
+    expect(info).toHaveBeenCalledTimes(1);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("records the redirect status the proxy answers with", () => {

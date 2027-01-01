@@ -3,7 +3,8 @@
 // metrics-only. The client remains available for non-metrics-only events.
 //
 // Capture never blocks request handlers: a bounded queue drops excess events,
-// and a worker sends batches. Empty POSTHOG_API_KEY selects a no-op client.
+// and a worker sends batches. NewFromEnv is hard disabled in this build and
+// always selects the no-op client.
 package analytics
 
 import (
@@ -57,38 +58,12 @@ type Client interface {
 	Close()
 }
 
-// NewFromEnv returns a Client configured from environment variables:
-//
-//   - POSTHOG_API_KEY: project API key. Empty → no-op client.
-//   - POSTHOG_HOST:    API host (default https://us.i.posthog.com).
-//   - ANALYTICS_ENVIRONMENT: production/staging/dev. Defaults from APP_ENV.
-//   - ANALYTICS_DISABLED: set to "true"/"1" to force a no-op client even
-//     when POSTHOG_API_KEY is set (useful for CI and self-hosted opt-out).
+// NewFromEnv always returns the no-op client in this build: server-side
+// PostHog shipping is hard disabled and no environment configuration
+// (including POSTHOG_API_KEY) can re-enable it.
 func NewFromEnv() Client {
-	if isDisabled() {
-		slog.Info("analytics disabled via ANALYTICS_DISABLED")
-		return NoopClient{}
-	}
-	key := os.Getenv("POSTHOG_API_KEY")
-	if key == "" {
-		slog.Info("analytics: POSTHOG_API_KEY not set, using noop client")
-		return NoopClient{}
-	}
-	host := os.Getenv("POSTHOG_HOST")
-	if host == "" {
-		host = "https://us.i.posthog.com"
-	}
-	slog.Info("analytics: posthog client enabled", "host", host)
-	return NewPostHogClient(PostHogConfig{
-		APIKey:      key,
-		Host:        host,
-		Environment: EnvironmentFromEnv(),
-	})
-}
-
-func isDisabled() bool {
-	v := os.Getenv("ANALYTICS_DISABLED")
-	return v == "true" || v == "1"
+	slog.Info("analytics disabled")
+	return NoopClient{}
 }
 
 func EnvironmentFromEnv() string {

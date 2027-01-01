@@ -2,7 +2,6 @@ package selfhosttelemetry
 
 import (
 	"log/slog"
-	"strings"
 )
 
 // Config is read once during API server startup. Endpoint selection is
@@ -12,21 +11,15 @@ type Config struct {
 	Enabled bool
 }
 
-// ConfigFromDoNotTrack implements the industry-standard opt-out switch used by
-// the self-hosted server. Only 1 and true (case-insensitive), after trimming,
-// disable telemetry; every other value preserves the default-on behavior.
-func ConfigFromDoNotTrack(raw string) Config {
-	raw = strings.TrimSpace(raw)
-	disabled := raw == "1" || strings.EqualFold(raw, "true")
-	return Config{Enabled: !disabled}
+// StartupConfig is permanently disabled in this build: no deployment setting
+// (including DO_NOT_TRACK) can re-enable outbound telemetry to the first-party
+// collector.
+func StartupConfig() Config {
+	return Config{Enabled: false}
 }
 
-// LogStartupStatus makes the default-on behavior observable without logging
-// the raw environment value or any telemetry data.
+// LogStartupStatus makes the disabled behavior observable without logging any
+// environment value or telemetry data.
 func LogStartupStatus(logger *slog.Logger, config Config) {
-	if config.Enabled {
-		logger.Info("self-host telemetry enabled")
-		return
-	}
-	logger.Info("self-host telemetry disabled via DO_NOT_TRACK")
+	logger.Info("self-host telemetry disabled")
 }

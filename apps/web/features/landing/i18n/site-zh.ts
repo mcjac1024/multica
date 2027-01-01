@@ -89,7 +89,6 @@ export const zhSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       docs: "文档",
       menu: "菜单",
       githubStars: "GitHub，{count} 颗星",
-      logIn: "登录",
       getStarted: "开始使用",
       dashboard: "进入工作台",
     },
@@ -109,7 +108,6 @@ export const zhSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       title: "今天就让第一个智能体开工",
       lead: "接入你已经在用的智能体，给它指派第一个任务。",
       getStarted: "开始使用",
-      bookDemo: "预约演示",
     },
   },
   home: {
@@ -119,7 +117,6 @@ export const zhSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       download: "下载",
       downloadFor: "下载 {os} 版",
       alsoFor: "其他版本：{platforms}",
-      bookDemo: "预约演示",
       workflowGroup: "工作流",
       workflows: {
         ship: {

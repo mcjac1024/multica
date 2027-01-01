@@ -50,12 +50,6 @@ import {
   type ThemeFolderSnapshot,
   type ThemeFolderWriteResult,
 } from "../shared/theme-folder";
-import {
-  GITHUB_STAR_CHECK_CHANNEL,
-  GITHUB_STAR_STAR_CHANNEL,
-  type GithubStarActionResult,
-  type GithubStarCheckResult,
-} from "../shared/github-star";
 import type {
   CodexHookSetting,
   DaemonPrefs,
@@ -225,10 +219,10 @@ const desktopAPI = {
   /** Identifies whether this renderer owns the main tabbed window or a
    *  dedicated issue window, parsed from validated launch arguments. */
   windowContext,
-  /** Read any freeze/crash breadcrumb left by a previous session, so the
-   *  renderer can flush it to telemetry on boot. Returns null when there's
+  /** Read any freeze/crash breadcrumb left by a previous session (local
+   *  diagnostics only — nothing is uploaded). Returns null when there's
    *  nothing pending (the normal case). Reading does not consume it — call
-   *  `ackFreeze` once the event is on the wire. */
+   *  `ackFreeze` once the record has been handled. */
   getLastFreeze: (): FreezeBreadcrumb | null => {
     try {
       return ipcRenderer.sendSync("freeze:get-last") as FreezeBreadcrumb | null;
@@ -236,8 +230,8 @@ const desktopAPI = {
       return null;
     }
   },
-  /** Retire the breadcrumb with this exact timestamp after its event has been
-   *  handed to analytics. Anything left unacknowledged is retried next boot. */
+  /** Retire the breadcrumb with this exact timestamp after it has been
+   *  handled. Anything left unacknowledged survives to the next boot. */
   ackFreeze: (ts: number) => ipcRenderer.send("freeze:ack", ts),
   /** Report only the resolved user id (never a token) so main can close
    *  dedicated issue windows that belong to an old account. */
@@ -384,12 +378,6 @@ const desktopAPI = {
   /** Validate that a path is an existing readable+writable directory. */
   validateLocalDirectory: (path: string) =>
     ipcRenderer.invoke("local-directory:validate", path),
-  /** Check whether the local gh CLI has already starred Multica. */
-  checkGithubStar: (): Promise<GithubStarCheckResult> =>
-    ipcRenderer.invoke(GITHUB_STAR_CHECK_CHANNEL),
-  /** Star Multica directly through the user's local gh CLI. */
-  starGithubRepo: (): Promise<GithubStarActionResult> =>
-    ipcRenderer.invoke(GITHUB_STAR_STAR_CHANNEL),
   /** Read every theme in the themes folder, and start watching it. */
   readThemeFolder: (): Promise<ThemeFolderSnapshot> =>
     ipcRenderer.invoke(THEME_FOLDER_READ_CHANNEL),

@@ -215,8 +215,8 @@ func TestSelfHostTelemetryCreateAssignedIssueMarksToday(t *testing.T) {
 	}
 }
 
-// With telemetry off (the server leaves RecordMemberActivity false under
-// DO_NOT_TRACK) the ledger is never written.
+// With telemetry off (the server always leaves RecordMemberActivity false in
+// this build) the ledger is never written.
 func TestSelfHostTelemetryDisabledDoesNotRecordDelegation(t *testing.T) {
 	f, s, issueID, agent := conditionFixture(t)
 	cleanupDelegationDays(t, f, f.UserID)

@@ -489,7 +489,11 @@
     "empty_grouping": "沒有匹配的任務",
     "no_value": "未設定",
     "ordered_by": "按{{field}}排序",
-    "manual_reorder_hint": "切換到“手動”排序後，才能調整同一列內的順序。"
+    "manual_reorder_hint": "切換到“手動”排序後，才能調整同一列內的順序。",
+    "task_running": "執行",
+    "task_queued": "排隊",
+    "task_activity_summary": "{{running}} 個執行中，{{queued}} 個排隊中，{{pending}} 個待處理",
+    "task_pending": "待處理"
   },
   "peek": {
     "panel_label": "任務預覽",

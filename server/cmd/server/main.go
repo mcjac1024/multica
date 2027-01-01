@@ -395,9 +395,9 @@ func main() {
 	} else if res.Skipped {
 		slog.Warn("process dump protection disabled by " + processhardening.EnvAllowDump)
 	}
-	// Read the opt-out before constructing any telemetry dependency. In the
-	// disabled case no collector or HTTP client is ever created.
-	telemetryConfig := selfhosttelemetry.ConfigFromDoNotTrack(os.Getenv("DO_NOT_TRACK"))
+	// Outbound telemetry is hard disabled in this build; no collector or HTTP
+	// client is ever created.
+	telemetryConfig := selfhosttelemetry.StartupConfig()
 	selfhosttelemetry.LogStartupStatus(slog.Default(), telemetryConfig)
 	// Warn about missing configuration
 	if err := jwtSecretBootError(os.Getenv("JWT_SECRET"), os.Getenv("APP_ENV")); err != nil {
@@ -815,8 +815,8 @@ func main() {
 		APIRateLimitRedis:   apiRateLimitRedis,
 		CacheRedis:          cacheRedis,
 	})
-	// member_delegation_day exists only for self-host telemetry; DO_NOT_TRACK
-	// stops writing it as well as sending the snapshot.
+	// member_delegation_day exists only for self-host telemetry, which is hard
+	// disabled in this build: the ledger is never written.
 	h.TaskService.RecordMemberActivity = telemetryConfig.Enabled
 	h.InboxTrimmer = inboxTrimmer
 	// A nil *pgxpool.Pool must reach the selector as an untyped nil, which is
@@ -1002,7 +1002,7 @@ func main() {
 	if err := schedulerMgr.Register(scheduler.ChatWakeupJob(&service.ChatWakeupService{Tasks: taskSvc})); err != nil {
 		slog.Error("scheduler: register chat wakeups", "error", err)
 	}
-	if err := schedulerMgr.Register(scheduler.ProjectCheckinJob(&service.ProjectCheckinService{Tasks: taskSvc, FeatureFlags: flags})); err != nil {
+	if err := schedulerMgr.Register(scheduler.ProjectCheckinJob(&service.ProjectCheckinService{Tasks: taskSvc})); err != nil {
 		slog.Error("scheduler: register project checkins", "error", err)
 	}
 	// MUL-11402: optionally spread schedules that fire at minute 0 or 30 so
@@ -1051,10 +1051,20 @@ func main() {
 	})); err != nil {
 		slog.Error("scheduler: register queued task expiry", "error", err)
 	}
-	// MUL-12583: cancels runs nobody verified for a day. It does not depend on
-	// the feature switch, so turning that off leaves no run waiting forever.
-	if err := schedulerMgr.Register(scheduler.HeldRunExpiryJob(taskSvc.ExpireHeldRuns)); err != nil {
+	// MUL-12583: cancels runs nobody verified for a day, and drops new
+	// instructions nobody confirmed. It does not depend on the feature switch,
+	// so turning that off leaves nothing waiting forever.
+	if err := schedulerMgr.Register(scheduler.HeldRunExpiryJob(func(ctx context.Context) (int, error) {
+		runs, runsErr := taskSvc.ExpireHeldRuns(ctx)
+		changes, changesErr := taskSvc.ExpireInstructionChanges(ctx)
+		return runs + changes, errors.Join(runsErr, changesErr)
+	})); err != nil {
 		slog.Error("scheduler: register held run expiry", "error", err)
+	}
+	// MUL-12648: deletes verification code rows that are no longer used. Its
+	// deletes read rows of every address, so they run here and not in a request.
+	if err := schedulerMgr.Register(scheduler.VerificationCodeCleanupJob(queries)); err != nil {
+		slog.Error("scheduler: register verification code cleanup", "error", err)
 	}
 	go func() {
 		_ = schedulerMgr.Run(sweepCtx)

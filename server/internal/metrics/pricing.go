@@ -172,6 +172,14 @@ var modelPrices = map[string]ModelPrice{
 	"alibaba:qwen3.6-flash":       {Provider: "alibaba", Model: "qwen3.6-flash", InputPerM: 0.25, CacheReadPerM: 0.025, CacheWritePerM: 0.3125, OutputPerM: 1.50},
 	"alibaba:qwen3.8-max":         {Provider: "alibaba", Model: "qwen3.8-max", InputPerM: 2.00, CacheReadPerM: 0.17, CacheWritePerM: 2.50, OutputPerM: 6.00},
 	"alibaba:qwen3.8-max-preview": {Provider: "alibaba", Model: "qwen3.8-max-preview", InputPerM: 0, CacheReadPerM: 0, CacheWritePerM: 0, OutputPerM: 0},
+	// qwen4-max: same Token Plan caveat as qwen3.8-max-preview, but the plan
+	// publishes only monthly Credits (no per-token rate), so the plan cannot
+	// supply a price. Use the pay-as-you-go list rate instead
+	// (alibabacloud.com/help/en/model-studio/model-pricing, accessed
+	// 2026-12-31: International ≤1M input tier $1.5 / $4.5 per M; the
+	// Chinese sheet lists ¥10 / ¥30). Cache mirrors the 1.25x creation and
+	// 0.1x read convention above. Mirror packages/views/runtimes/utils.ts.
+	"alibaba:qwen4-max": {Provider: "alibaba", Model: "qwen4-max", InputPerM: 1.50, CacheReadPerM: 0.15, CacheWritePerM: 1.875, OutputPerM: 4.50},
 	// Moonshot Kimi K3 (platform.kimi.ai/docs/pricing/chat-k3 via models.dev
 	// providers/moonshotai/models/kimi-k3.toml). Moonshot bills no separate
 	// cache write, so CacheWritePerM mirrors Input.

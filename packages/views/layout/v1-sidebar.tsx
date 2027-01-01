@@ -567,7 +567,7 @@ function V1RuntimeAnomalyPill({
       <button
         type="button"
         data-slot="v1-runtime-anomaly-dismiss"
-        aria-label={t(($) => $.star_prompt.close)}
+        aria-label={t(($) => $.whats_new.panel.close)}
         onClick={() => setDismissedCount(waitingTasks)}
         className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-warning/80 transition-colors outline-none hover:bg-warning/15 hover:text-warning focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring"
       >

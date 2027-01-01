@@ -16,8 +16,6 @@ export type {
   ApiClientOptions,
   SecondFactorPrompt,
   SessionEndReason,
-  ClientRuntimeSnapshot,
-  ClientUsageRequest,
   RecentDesktopClient,
   RecentDesktopClientsResponse,
 } from "./client";

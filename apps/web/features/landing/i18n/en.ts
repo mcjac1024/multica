@@ -101,7 +101,7 @@ export function createEnDict(): LandingDict {
   licensing: {
     title: "Licensing",
     intro: [
-      "Multica is released under the [Multica License](https://github.com/multica-ai/multica/blob/main/LICENSE): the Apache License 2.0 with a few additional conditions. The source code is public, and using Multica inside your own organization is free, including self-hosting it for your whole team.",
+      "Multica is released under the [Multica License](https://github.com/mcjac1024/multica/blob/main/LICENSE): the Apache License 2.0 with a few additional conditions. The source code is public, and using Multica inside your own organization is free, including self-hosting it for your whole team.",
       "The main additional condition covers hosted use: offering Multica to people outside your organization requires a commercial license. This page shows where that line falls, using the questions we hear most often. It is a plain-language guide, not legal advice. If anything here differs from the LICENSE, the LICENSE controls.",
     ],
     rule: {
@@ -170,7 +170,7 @@ export function createEnDict(): LandingDict {
         heading: "Other conditions",
         bullets: [
           "Branding: keep the Multica logo, product name, and the copyright and attribution information shown in the Multica interface, unless we have given you a written branding waiver.",
-          "Attribution: if you build on Multica\u2019s backend, daemon, or CLI without the Multica interface, keep the copyright and NOTICE information, and state in your user-facing documentation that your product is built on Multica, with a link to the [GitHub repository](https://github.com/multica-ai/multica).",
+          "Attribution: if you build on Multica\u2019s backend, daemon, or CLI without the Multica interface, keep the copyright and NOTICE information, and state in your user-facing documentation that your product is built on Multica, with a link to the [GitHub repository](https://github.com/mcjac1024/multica).",
           "Forks: publishing the source code of a fork is not a hosted service and needs no commercial license. Anyone who operates a hosted service from that fork needs their own.",
           "A commercial license and a branding waiver are separate grants. One does not include the other.",
         ],
@@ -178,7 +178,7 @@ export function createEnDict(): LandingDict {
       {
         heading: "Features in the official images",
         paragraphs: [
-          "The official Docker images and the desktop app include some features whose code lives in the server/ee and packages/ee directories, such as project folders. These files have [their own license](https://github.com/multica-ai/multica/blob/main/server/ee/LICENSE). For now they are free to use and modify with no license key, on the same terms as the rest of Multica: self-hosting the official images inside your organization, these features included, is free, and offering them to others needs a commercial license.",
+          "The official Docker images and the desktop app include some features whose code lives in the server/ee and packages/ee directories, such as project folders. These files have [their own license](https://github.com/mcjac1024/multica/blob/main/server/ee/LICENSE). For now they are free to use and modify with no license key, on the same terms as the rest of Multica: self-hosting the official images inside your organization, these features included, is free, and offering them to others needs a commercial license.",
           "A later release may require a license key for these features. That will apply only from that release on; a release you already run keeps the terms it shipped with.",
         ],
       },
@@ -313,6 +313,72 @@ export function createEnDict(): LandingDict {
       fixes: "Bug Fixes",
     },
     entries: [
+      {
+        version: "0.19.2",
+        date: "2026-12-31",
+        title: "The new project page on self-hosted servers, unread counts for every workspace, and CLI updates without GitHub rate limits",
+        changes: [],
+        features: [
+          "Self-hosted servers switch to the new project page when they upgrade: chat with your Lead Agent beside the project's Issues.",
+          "The workspace switcher shows how many unread Inbox items each workspace has, including the one you're in.",
+        ],
+        improvements: [
+          "Creating an Issue is faster in workspaces with many Issues.",
+          "Updating hourly usage totals puts much less load on the database.",
+        ],
+        fixes: [
+          "The daemon frees disk space early once a pull request is squash-merged, even if its branch was deleted.",
+          "multica update, daemon auto-updates, and the Windows installer no longer fail when GitHub limits anonymous requests from a shared network.",
+          "The Windows installer no longer says you're up to date when it couldn't check for a new version.",
+          "After you sign in to OpenCode or another tool, refreshing the model list shows new models without a daemon restart.",
+          "OpenCode, Cursor, CodeArts, DevEco Code, and QwenPaw replies contain only the final answer, so fewer are too long to post.",
+          "Telegram messages and photo captions keep the text around an @bot mention intact, including non-English letters.",
+          "Typing a project's full name in the project picker on web and desktop now puts that project first.",
+          "In narrow lists, batch actions that don't fit move into the ⋯ menu instead of overlapping.",
+          "Clicking the blank space around a chat draft puts the cursor in the message box.",
+          "On iOS, the title and text of an Inbox notification no longer overlap.",
+        ],
+      },
+      {
+        version: "0.19.1",
+        date: "2026-12-30",
+        title: "Recent projects first, bulk repository import, chat accounts you can unlink, and more agents that resume after an interruption",
+        changes: [],
+        features: [
+          "Project pickers on web and desktop list the projects you used recently first.",
+          "On Multica Cloud, change a project's check-in frequency right on the Check-in card, or by clicking a check-in in chat.",
+          "After connecting Gitea or Forgejo, owners and admins can pick several repositories at once and add them to the workspace.",
+          "Before linking your Feishu / Lark, Slack, DingTalk, WeCom, or Telegram account, Multica shows the details and asks you to confirm.",
+          "View or unlink your chat accounts in your profile settings, and get an email whenever one is linked.",
+          "ZCode Desktop on Windows is found automatically, no separate CLI needed.",
+          "See which workspace invitations are still pending with multica workspace member invitations.",
+          "Self-hosted Docker builds can download packages from mirrors you choose.",
+          "The app, server, and docs send standard browser security headers. Multica no longer loads inside pages on other sites.",
+        ],
+        improvements: [
+          "Run history loads much less data, so it opens faster on Issues with many runs.",
+          "Long Issues with many tables scroll more smoothly with a mouse wheel.",
+          "Wakeups, failure recovery checks, and computers without a workspace put less load on the server.",
+          "Email codes for sign-in, account deletion, and two-step verification follow the same limits; requesting too many slows sending down.",
+        ],
+        fixes: [
+          "Interrupted runs now resume on Kimi Code, Qoder, QwenPaw, Reasonix, TRAE, MiniMax Code, CodeArts, DevEco Code, and Oh My Pi.",
+          "Cursor, OpenCode, and Muse Code resume interrupted runs more reliably; OpenClaw no longer drops resumed sessions after long silences.",
+          "Claude Code now connects to remote MCP servers saved with only a URL, and runs name any server it skips.",
+          "On Linux servers without a keyring, Antigravity uses its saved login when Multica runs in the background.",
+          "Codex token usage is counted in full even when a run produces very large output.",
+          "Agents without a Feishu / Lark app attached can use the lark-cli on their machine again.",
+          "When an agent can't start or resume its session, the error no longer blames the model provider.",
+          "On Windows, coding tools you install while the daemon is running are found within minutes, without a restart.",
+          "multica daemon gc keeps files that running previews need, and runs with a missing folder show as failed, not cancelled.",
+          "The server no longer freezes when many requests arrive at once.",
+          "Issues can no longer end up under their own sub-Issues, and saving an unchanged description no longer logs an edit.",
+          "When an image can't load, the preview stays on it and offers a download instead of skipping ahead.",
+          "Image-heavy comments no longer flicker on macOS, and the sidebar no longer turns black in some older Chrome-based browsers.",
+          "The Web and Collab Docker images no longer include npm, which clears a cross-spawn security warning.",
+          "Smaller fixes to scrolling in long threads, chat banners, the trial card covering Send, and code block buttons in Safari.",
+        ],
+      },
       {
         version: "0.19.0",
         date: "2026-12-29",

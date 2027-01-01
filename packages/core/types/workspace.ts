@@ -104,13 +104,6 @@ export interface User {
    * the client must never start the tour (it would come back every time).
    */
   layout_tour_seen_at?: string | null;
-  /**
-   * "Star us on GitHub" prompt bookkeeping. An undefined count means the
-   * server predates it, so the client must never show the prompt.
-   */
-  star_prompt_shown_count?: number;
-  star_prompt_last_shown_at?: string | null;
-  star_prompt_starred_at?: string | null;
   created_at: string;
   updated_at: string;
 }

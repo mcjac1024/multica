@@ -18,18 +18,20 @@ permissions:
 
 jobs:
   promote:
-    if: github.repository == 'multica-ai/multica'
+    if: github.repository == 'mcjac1024/multica'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
       group: promote-stable-release
       cancel-in-progress: false
     steps:
-      # Use the reviewed gate on main, including for retries of older tags.
-      # Never run code from a caller-supplied tag with the write token.
+      # Run the gate from the commit that defines this workflow run
+      # (github.workflow_sha): the development branch head for a manual
+      # dispatch, the caller's commit for a workflow_call. Never fetch
+      # execution code from main or from a caller-supplied tag.
       - uses: actions/checkout@v4.4.0
         with:
-          ref: main
+          ref: ${{ github.workflow_sha }}
           persist-credentials: false
       - uses: pnpm/action-setup@v4.3.0
       - uses: actions/setup-node@v4.4.0
@@ -41,5 +43,5 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ inputs.tag }}
-          GH_REPO: multica-ai/multica
+          GH_REPO: mcjac1024/multica
         run: node scripts/promote-release.mjs

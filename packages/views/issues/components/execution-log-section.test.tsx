@@ -775,14 +775,16 @@ describe("execution log past runs", () => {
     expect(screen.getByText("Third live run")).toBeInTheDocument();
   });
 
-  it("keeps a finished run to one line, with agent, duration and usage in the tooltip", () => {
+  it("keeps a finished run to one line: spend and tokens on the row, agent and duration in the tooltip", () => {
     renderSection([past(1)]);
 
     const row = screen.getByText("Past run 1").closest("[title]") as HTMLElement;
     expect(within(row).getByText("$2.00")).toBeInTheDocument();
+    // Tokens sit beside the spend: a $0.00 row is otherwise indistinguishable
+    // from a run that consumed nothing.
+    expect(row).toHaveTextContent("892K tokens");
     expect(row).not.toHaveTextContent("Lambda");
     expect(row).not.toHaveTextContent("10m");
-    expect(row).not.toHaveTextContent("892K tokens");
     const title = row.getAttribute("title");
     expect(title).toContain("Lambda · 10m");
     expect(title).toContain("892K tokens");

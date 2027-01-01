@@ -88,6 +88,18 @@ func intFromEnv(key string, fallback int) (int, error) {
 	return n, nil
 }
 
+func floatFromEnv(key string, fallback float64) (float64, error) {
+	value := strings.TrimSpace(os.Getenv(key))
+	if value == "" {
+		return fallback, nil
+	}
+	v, err := strconv.ParseFloat(value, 64)
+	if err != nil {
+		return 0, fmt.Errorf("%s: invalid number %q: %w", key, value, err)
+	}
+	return v, nil
+}
+
 func bytesFromEnv(key string, fallback int64) (int64, error) {
 	value := strings.TrimSpace(os.Getenv(key))
 	if value == "" {

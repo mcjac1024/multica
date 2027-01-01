@@ -38,7 +38,6 @@ import {
 } from "../agents/queries";
 import { onIssueReactionAdded, onIssueUpdated, onIssueAuxiliaryRevision } from "./ws-updaters";
 import { stableCommentKey, usePendingCommentsStore } from "./stores";
-import { useStarPromptStore } from "../star-prompt";
 import { inboxKeys, inboxListOptions, inboxUnreadSummaryOptions } from "../inbox/queries";
 import {
   onInboxInvalidate,
@@ -1979,105 +1978,6 @@ describe("useCreateComment — sibling caches under a shared key prefix", () => 
     expect(
       qc.getQueryData<TimelineEntry[]>(issueKeys.timeline(ISSUE_ID))?.map((e) => e.id),
     ).toEqual(["comment-1"]);
-  });
-});
-
-describe("useUpdateIssue — star prompt moment", () => {
-  let qc: QueryClient;
-  let updateIssue: ReturnType<typeof vi.fn<(id: string, data: unknown) => Promise<Issue>>>;
-  let listTasksByIssue: ReturnType<typeof vi.fn>;
-
-  beforeEach(() => {
-    qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    updateIssue = vi.fn();
-    listTasksByIssue = vi.fn().mockResolvedValue([{ id: "task-1", status: "completed" }]);
-    setApiInstance({ updateIssue, listTasksByIssue } as unknown as ApiClient);
-    useStarPromptStore.setState({ moment: null });
-    window.localStorage.clear();
-  });
-
-  afterEach(() => {
-    qc.clear();
-    useStarPromptStore.setState({ moment: null });
-    window.localStorage.clear();
-  });
-
-  async function update(vars: { id: string } & UpdateIssueRequest, response: Issue) {
-    updateIssue.mockResolvedValue(response);
-    const { result } = renderHook(() => useUpdateIssue(), { wrapper: createWrapper(qc) });
-    await act(async () => {
-      await result.current.mutateAsync(vars);
-    });
-  }
-
-  it("reports the moment the user moves an agent's completed issue to done", async () => {
-    qc.setQueryData(issueKeys.tasks("issue-1"), [{ id: "task-1", status: "completed" }]);
-    await update(
-      { id: "issue-1", status: "done" },
-      makeIssue(1, { status: "done", assignee_type: "agent", assignee_id: "agent-1" }),
-    );
-    expect(useStarPromptStore.getState().moment).toMatchObject({
-      wsId: WS_ID,
-      source: "issue_done",
-      agentId: "agent-1",
-      issueId: "issue-1",
-    });
-    // Fresh cached task history avoids an extra network call.
-    expect(listTasksByIssue).not.toHaveBeenCalled();
-  });
-
-  it("reports a custom status in the done category when fetched task history confirms completion", async () => {
-    await update(
-      { id: "issue-1", status: "shipped" },
-      makeIssue(1, {
-        status: "shipped",
-        status_category: "done",
-        assignee_type: "agent",
-        assignee_id: "agent-1",
-      }),
-    );
-    await waitFor(() => {
-      expect(useStarPromptStore.getState().moment).toMatchObject({ agentId: "agent-1" });
-    });
-    expect(listTasksByIssue).toHaveBeenCalledWith("issue-1", false, { view: "timeline" });
-  });
-
-  it("excludes agent issues that only have cancelled, failed, or no runs", async () => {
-    qc.setQueryData(issueKeys.tasks("issue-1"), [{ id: "task-cancelled", status: "cancelled" }]);
-    await update(
-      { id: "issue-1", status: "done" },
-      makeIssue(1, { status: "done", assignee_type: "agent", assignee_id: "agent-1" }),
-    );
-    expect(useStarPromptStore.getState().moment).toBeNull();
-
-    qc.setQueryData(issueKeys.tasks("issue-2"), [{ id: "task-failed", status: "failed" }]);
-    await update(
-      { id: "issue-2", status: "done" },
-      makeIssue(2, { status: "done", assignee_type: "agent", assignee_id: "agent-1" }),
-    );
-    expect(useStarPromptStore.getState().moment).toBeNull();
-
-    listTasksByIssue.mockResolvedValueOnce([]);
-    await update(
-      { id: "issue-3", status: "done" },
-      makeIssue(3, { status: "done", assignee_type: "agent", assignee_id: "agent-1" }),
-    );
-    await act(async () => {
-      await Promise.resolve();
-    });
-    expect(useStarPromptStore.getState().moment).toBeNull();
-  });
-
-  it("ignores done issues owned by members and edits that leave status alone", async () => {
-    await update(
-      { id: "issue-1", status: "done" },
-      makeIssue(1, { status: "done", assignee_type: "member", assignee_id: "user-1" }),
-    );
-    await update(
-      { id: "issue-2", title: "Renamed" },
-      makeIssue(2, { status: "done", assignee_type: "agent", assignee_id: "agent-1" }),
-    );
-    expect(useStarPromptStore.getState().moment).toBeNull();
   });
 });
 

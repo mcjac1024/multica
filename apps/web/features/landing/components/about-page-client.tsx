@@ -2,7 +2,6 @@
 
 import Link from "@/features/landing/components/landing-link";
 import { SiteHeader } from "../site/site-header";
-import { SiteFooter } from "../site/site-footer";
 import { GitHubMark, githubUrl } from "./shared";
 import { InlineLinks } from "./inline-links";
 import { useLocale } from "../i18n";
@@ -94,7 +93,6 @@ export function AboutPageClient() {
           </section>
         </div>
       </main>
-      <SiteFooter />
     </>
   );
 }

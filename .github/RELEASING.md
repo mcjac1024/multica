@@ -2,10 +2,16 @@
 
 ## Normal release
 
-Release from a reviewed commit on `main` by creating and pushing a new semantic
-version tag such as `v0.18.4`. The Release workflow intentionally has no manual
-trigger: a tag push is the only event that can publish binaries, Homebrew
-formulae, and container images.
+Release from a reviewed commit on the development branch (`dev/rich-67`)
+by creating and pushing a new semantic version tag such as `v0.18.4`, or by
+dispatching the Release workflow manually with that tag as the `tag` input
+(the workflow definition comes from the dispatched branch; the input tag's
+commit is what gets built and published). A tag push or that manual dispatch
+are the only events that can publish binaries and container images. This fork
+does not publish Homebrew formulae: the `brews` section was removed from
+`.goreleaser.yml` because the fork has no tap and must never push to the
+upstream one. Publishing jobs are guarded to the `mcjac1024` owner so other
+forks cannot accidentally release.
 
 The verification job runs the Go tests and `govulncheck` before any publishing
 job starts. The vulnerability scan is fail-closed by default.
@@ -57,8 +63,9 @@ use `go version -m <binary>` when auditing a downloaded release artifact.
 
 GoReleaser publishes a public release with `make_latest: false`. Installed stable
 clients and CLI entry points that read Latest keep using the previous complete
-version while Desktop artifacts are uploading. Homebrew continues to publish
-normally because CLI archives are already public; container tags are independent.
+version while Desktop artifacts are uploading. This fork publishes no Homebrew
+formula (the upstream tap publish was removed from `.goreleaser.yml`); CLI users
+install from the release archives. Container tags are independent.
 The release page and GitHub notifications can show the new release before promotion.
 
 `.github/workflows/promote-release.yml` is the only entry point for changing
@@ -67,13 +74,16 @@ After the manual macOS release has signed, notarized, verified, and uploaded bot
 architectures, the release-desktop skill dispatches the same workflow:
 
 ```bash
-gh workflow run promote-release.yml --repo multica-ai/multica --ref main -f tag=vX.Y.Z
+gh workflow run promote-release.yml --repo mcjac1024/multica --ref dev/rich-67 -f tag=vX.Y.Z
 ```
 
-The workflow uses the reviewed validator from `main`, not executable code from the
-requested tag. It serializes promotion globally and only promotes a stable
-semantic version newer than the current Latest. Repeating a completed promotion
-or finishing an older release after a hotfix leaves Latest unchanged.
+The workflow runs the validator from the commit that defines the workflow run
+(`github.workflow_sha`): the dispatched branch head for a manual run, the
+caller's commit for the Release workflow's call. It never executes code from
+`main` or from the requested tag. It serializes promotion globally and only
+promotes a stable semantic version newer than the current Latest. Repeating a
+completed promotion or finishing an older release after a hotfix leaves Latest
+unchanged.
 
 The gate checks all six update metadata files (`latest-mac.yml`,
 `latest-x64-mac.yml`, `latest.yml`, `latest-arm64.yml`, `latest-linux.yml`, and
@@ -112,7 +122,7 @@ fail the job. Inspect the promotion run result; a successful dispatch only means
 the run was queued. If needed, correct the failed upload and dispatch the workflow
 again. Do not bypass the gate with a direct `gh release edit --latest`.
 
-Land this workflow on `main` before the first release using `make_latest: false`.
+Land this workflow on the development branch before the first release using `make_latest: false`.
 Until promotion succeeds, stable clients stay on the previous version. Existing
 clients need no changes to benefit from the release ordering fix; friendly failure
 messages and download recovery require the newly shipped Desktop client.

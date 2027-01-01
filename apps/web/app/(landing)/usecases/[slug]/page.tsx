@@ -4,7 +4,6 @@ import Link from "@/features/landing/components/landing-link";
 import { notFound } from "next/navigation";
 import { cn } from "@multica/ui/lib/utils";
 import { SiteHeader } from "@/features/landing/site/site-header";
-import { SiteFooter } from "@/features/landing/site/site-footer";
 import { Screenshot } from "@/features/landing/components/mdx/screenshot";
 import { getUseCasePageForLocale } from "@/lib/use-cases-source";
 import {
@@ -273,7 +272,6 @@ export default async function UseCasePage(props: { params: Promise<Params> }) {
           ) : null}
         </div>
       </main>
-      <SiteFooter />
     </>
   );
 }

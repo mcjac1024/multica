@@ -413,10 +413,20 @@ const MODEL_PRICING: Record<
   //    maas.aliyuncs.com), which does not bill per token — 0 resolves
   //    cleanly instead of tripping the unmapped diagnostic (same convention
   //    as the free GLM flash tiers below). --
+  // qwen4-max is the generation after 3.8-max and also reaches runtimes
+  // through a Token Plan subscription, which bills Credits (not USD per
+  // token) — the plan only publishes Credits per month, so the plan rate
+  // cannot be inverted into a per-token price. Price it at the published
+  // pay-as-you-go list rate instead (alibabacloud.com/help
+  // model-studio/model-pricing, accessed 2026-12-31: International ≤1M
+  // input tier $1.5 / $4.5 per M; the Chinese sheet lists ¥10 / ¥30).
+  // Explicit Cache Creation = 1.25× input ($1.875), Explicit Cache Read =
+  // 10% of input ($0.15), matching the rows above.
   "qwen3.7-plus":       { input: 0.40,  output: 1.60,  cacheRead: 0.04,   cacheWrite: 0.50 },
   "qwen3.6-flash":      { input: 0.25,  output: 1.50,  cacheRead: 0.025,  cacheWrite: 0.3125 },
   "qwen3.8-max":        { input: 2.00,  output: 6.00,  cacheRead: 0.17,   cacheWrite: 2.5 },
   "qwen3.8-max-preview":{ input: 0,      output: 0,     cacheRead: 0,      cacheWrite: 0 },
+  "qwen4-max":          { input: 1.50,  output: 4.50,  cacheRead: 0.15,   cacheWrite: 1.875 },
 
   // -- Volcengine Ark (ark.cn-beijing.volces.com). `ark-code-latest` is a
   //    rolling alias whose target the Volcengine console can switch between

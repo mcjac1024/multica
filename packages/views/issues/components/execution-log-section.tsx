@@ -527,6 +527,16 @@ function PastRow({ task, issueId, showIssue = false }: { task: AgentTask; issueI
             ) : (
               <span className="text-faint-foreground">—</span>
             )}
+            {/* Tokens ride beside the spend as a secondary figure: cost alone
+                reads as $0.00 whenever the provider reports no own price and
+                the model is outside the rate table, which looks like a free
+                run. The count is evidence the run did work either way. */}
+            {usage && hasTokenFigure(usage) && (
+              <span className="tabular-nums text-faint-foreground">
+                ·{" "}
+                {t(($) => $.runs_timeline.tokens_count, { tokens: formatTokens(usage.tokens) })}
+              </span>
+            )}
           </RowStatus>
           <RowActions>
             <TranscriptButton task={task} agentName="" title={t(($) => $.execution_log.transcript_tooltip)} />

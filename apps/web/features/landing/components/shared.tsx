@@ -1,4 +1,4 @@
-export const githubUrl = "https://github.com/multica-ai/multica";
+export const githubUrl = "https://github.com/mcjac1024/multica";
 export const twitterUrl = "https://x.com/MulticaAI";
 export const discordUrl = "https://discord.gg/W8gYBn226t";
 

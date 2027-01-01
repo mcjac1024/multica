@@ -10,11 +10,7 @@ import {
   type SessionEndReason,
 } from "../api/client";
 import { useAuthStore } from "../auth";
-import {
-  captureSignupSource,
-  identify as identifyAnalytics,
-  initAnalytics,
-} from "../analytics";
+import { identify as identifyAnalytics } from "../analytics";
 import { billingAvailabilityOptions } from "../billing/availability";
 import { configStore, featureFlagEnabled } from "../config";
 import { BILLING_WORKSPACE_SUBSCRIPTIONS_FLAG } from "../feature-flags";
@@ -23,7 +19,6 @@ import { workspaceListOptions } from "../workspace/queries";
 import { createLogger } from "../logger";
 import { clearClientSessionData } from "./session-cleanup";
 import { defaultStorage } from "./storage";
-import type { ClientIdentity } from "./types";
 import type { StorageAdapter } from "../types/storage";
 import type { User } from "../types";
 
@@ -42,8 +37,6 @@ export function AuthInitializer({
   onLogin,
   storage = defaultStorage,
   cookieAuth,
-  identity,
-  posthogProxyPath,
 }: {
   children: ReactNode;
   onLogin?: () => void;
@@ -52,8 +45,6 @@ export function AuthInitializer({
   // callbacks live.
   storage?: StorageAdapter;
   cookieAuth?: boolean;
-  identity?: ClientIdentity;
-  posthogProxyPath?: string;
 }) {
   const qc = useQueryClient();
   const retryGeneration = useAuthStore((state) => state.retryGeneration);
@@ -146,15 +137,8 @@ export function AuthInitializer({
         configStore
           .getState()
           .setPasskeySignInAvailable(cfg.passkey_sign_in_available === true);
-        if (cfg.posthog_key) {
-          initAnalytics({
-            key: cfg.posthog_key,
-            host: posthogProxyPath || cfg.posthog_host || "",
-            uiHost: posthogProxyPath ? (cfg.posthog_host || undefined) : undefined,
-            appVersion: identity?.version,
-            environment: cfg.analytics_environment,
-          });
-        }
+        // Analytics is hard-disabled in this build: a server-provided
+        // posthog_key is deliberately ignored (see packages/core/analytics).
         configLoadedRef.current = true;
         configStore.getState().setConfigStatus("ready");
         return true;
@@ -169,13 +153,9 @@ export function AuthInitializer({
       });
     configRequestRef.current = request;
     return request;
-  }, [identity?.version, posthogProxyPath, qc]);
+  }, [qc]);
 
   useEffect(() => {
-    // Stamp attribution before anything else — the signup event (server-side)
-    // reads this cookie, so it has to be present before the user hits submit.
-    captureSignupSource();
-
     // Configuration is optional for startup, but an offline boot must still
     // self-heal once connectivity returns. Keep retries rate-limited at the
     // same 30-second ceiling as auth and accelerate them on `online`.
