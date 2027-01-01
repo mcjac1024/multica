@@ -924,6 +924,9 @@ type Daemon struct {
 	// for lack of disk space, nil while it is not.
 	diskSpaceProbe func(path string) (free, total int64, err error)
 	diskClaimPause atomic.Pointer[string]
+	// loadClaimPauseLogged dedupes the claim-pause log line: the poll loop runs
+	// every PollInterval, and repeating the same reason each cycle buries it.
+	loadClaimPauseLogged atomic.Bool
 
 	activeStoresMu   sync.Mutex
 	activeStoresCond *sync.Cond      // signalled when an in-flight store deletion finishes, so a blocked markActive can proceed
@@ -6479,6 +6482,20 @@ func (d *Daemon) runBatchPoller(pollerCtx, parentCtx context.Context, sem chan i
 			}
 			continue
 		}
+
+		// A saturated host turns "start another task" into "freeze the machine
+		// the user is typing on": each task's test run spawns one worker per
+		// core, so a second concurrent claim doubles an already-full machine.
+		// Queue the work instead — it stays claimable server-side and is picked
+		// up on a later poll once load drops.
+		if reason := d.claimsPausedForLoad(); reason != "" {
+			d.logLoadClaimPause(reason)
+			if err := sleepWithContextOrWakeup(pollerCtx, d.cfg.PollInterval, wakeup); err != nil {
+				return
+			}
+			continue
+		}
+		d.clearLoadClaimPause()
 
 		// Acquire at least one slot (blocking briefly), then grab any other free
 		// slots so a single batch claim can fill them all.

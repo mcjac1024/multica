@@ -157,6 +157,7 @@ type Config struct {
 	WorkspacesRoot                 string                // base path for execution envs (default: ~/multica_workspaces)
 	HealthPort                     int                   // local HTTP port for health checks (default: 19514)
 	MaxConcurrentTasks             int                   // max tasks running in parallel (default: 20)
+	MaxLoadPerCore                 float64               // per-core 1m load above which the daemon stops claiming (0 = disabled; set on developer machines)
 	GCEnabled                      bool                  // enable periodic workspace garbage collection (default: true)
 	GCInterval                     time.Duration         // how often the GC loop runs (default: 2h)
 	GCTTL                          time.Duration         // clean dirs whose issue is done/cancelled and updated_at < now()-TTL (default: 24h)
@@ -554,6 +555,14 @@ func LoadConfig(overrides Overrides) (Config, error) {
 		maxConcurrentTasks = overrides.MaxConcurrentTasks
 	}
 
+	// Gate new claims on host load. Off by default so hosted daemons (the
+	// machine exists only to run tasks) keep claiming as fast as slots allow;
+	// a developer machine sets this so the GUI stays usable.
+	maxLoadPerCore, err := floatFromEnv("MULTICA_DAEMON_MAX_LOAD_PER_CORE", DefaultMaxLoadPerCore)
+	if err != nil {
+		return Config{}, err
+	}
+
 	// Profile
 	profile := overrides.Profile
 
@@ -788,6 +797,7 @@ func LoadConfig(overrides Overrides) (Config, error) {
 		EnvPublicHost:                   envPublicHost,
 		HealthPort:                      healthPort,
 		MaxConcurrentTasks:              maxConcurrentTasks,
+		MaxLoadPerCore:                  maxLoadPerCore,
 		CodexInheritUserHooks:           inheritHooks,
 		CodexHooksEnvOverride:           hooksOverride,
 		PollInterval:                    pollInterval,
