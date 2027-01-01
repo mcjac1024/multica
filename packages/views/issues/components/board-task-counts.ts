@@ -34,9 +34,14 @@ export const EMPTY_COLUMN_TASK_COUNTS: ColumnTaskCounts = { running: 0, queued: 
 export function countColumnTaskStates(
   tasks: readonly Pick<AgentTask, "issue_id" | "status">[],
   issueIds: readonly string[],
+  /** The column's real issue count when it is larger than `issueIds` — a
+   *  paginated column loads one page at a time, and the pending bucket has to
+   *  reconcile with the number the header shows, not with what is rendered. */
+  totalIssues: number = issueIds.length,
 ): ColumnTaskCounts {
-  if (issueIds.length === 0) return EMPTY_COLUMN_TASK_COUNTS;
-  if (tasks.length === 0) return { ...EMPTY_COLUMN_TASK_COUNTS, pending: issueIds.length };
+  const total = Math.max(totalIssues, issueIds.length);
+  if (total === 0) return EMPTY_COLUMN_TASK_COUNTS;
+  if (tasks.length === 0) return { ...EMPTY_COLUMN_TASK_COUNTS, pending: total };
   const wanted = new Set(issueIds);
   const running = new Set<string>();
   const queued = new Set<string>();
@@ -49,6 +54,8 @@ export function countColumnTaskStates(
   return {
     running: running.size,
     queued: queued.size,
-    pending: issueIds.length - running.size - queued.size,
+    // Clamped: an active task can belong to an issue on a page this column has
+    // not loaded yet, and a negative bucket would be worse than an inexact one.
+    pending: Math.max(0, total - running.size - queued.size),
   };
 }

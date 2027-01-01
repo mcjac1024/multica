@@ -58,6 +58,26 @@ describe("countColumnTaskStates", () => {
     ).toEqual({ running: 0, queued: 0, pending: 3 });
   });
 
+  it("reconciles pending with the server total for a paginated column", () => {
+    // 223 issues in the column, one page of 50 loaded, 2 of them running.
+    const page = Array.from({ length: 50 }, (_, i) => `i${i}`);
+    const counts = countColumnTaskStates(
+      [task("i0", "running"), task("i1", "running")],
+      page,
+      223,
+    );
+    expect(counts).toEqual({ running: 2, queued: 0, pending: 221 });
+  });
+
+  it("clamps pending when active tasks belong to issues the page has not loaded", () => {
+    // A running task on an unloaded issue cannot push the sum past the total.
+    expect(countColumnTaskStates([task("i0", "running")], ["i0"], 1)).toEqual({
+      running: 1,
+      queued: 0,
+      pending: 0,
+    });
+  });
+
   it("returns zeros for an empty column and pending for a snapshot-free one", () => {
     expect(countColumnTaskStates([task("a", "running")], [])).toEqual({
       running: 0,

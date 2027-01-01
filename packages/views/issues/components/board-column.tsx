@@ -334,7 +334,7 @@ export const BoardColumn = memo(function BoardColumn({
           )}
         </div>
       </div>
-      {status && <BoardColumnTaskProgress issueIds={issueIds} />}
+      {status && <BoardColumnTaskProgress status={status} issueIds={issueIds} totalCount={totalCount ?? issueIds.length} />}
       <div className="relative min-h-[200px] flex-1 rounded-lg">
         <AnimatePresence initial={false}>
           {hint && (

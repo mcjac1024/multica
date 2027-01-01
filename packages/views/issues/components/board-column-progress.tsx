@@ -1,27 +1,40 @@
 "use client";
 
 import { NumberFlow } from "@multica/ui/components/ui/number-flow";
+import { useWorkspaceId } from "@multica/core/hooks";
+import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
 import { useT } from "../../i18n";
 import { useColumnTaskCounts } from "./use-column-task-counts";
 
 /**
  * Board column task activity: a proportional bar plus the counts that drive it
- * (running / queued / pending). Rendered under the column heading only while
- * the column has issues — an empty column keeps its previous height.
+ * (running / queued / pending). Rendered under the column heading only for a
+ * column that can still contain in-flight work — a done or closed column is
+ * history, and calling its cards "pending" would be a lie.
  *
- * The three counts add up to the column's issue count, so "7 in the header but
- * 3 below" can never happen: the remainder is named rather than left as an
- * unexplained grey segment. The bar is a picture of the numbers, never the only
- * carrier of them; each count sits beside it as text.
+ * The three counts add up to the column's issue count, including the issues
+ * that are not loaded yet: the pending bucket is what the server total says
+ * minus the two active buckets, never "what happens to be rendered".
  */
-export function BoardColumnTaskProgress({ issueIds }: { issueIds: readonly string[] }) {
+export function BoardColumnTaskProgress({
+  status,
+  issueIds,
+  totalCount,
+}: {
+  status: string;
+  issueIds: readonly string[];
+  totalCount: number;
+}) {
   const { t } = useT("issues");
-  const counts = useColumnTaskCounts(issueIds);
-  const total = issueIds.length;
+  const wsId = useWorkspaceId();
+  const { categoryOf } = useIssueStatuses(wsId);
+  const category = categoryOf(status);
+  const terminal = category === "done" || category === "closed";
+  const counts = useColumnTaskCounts(issueIds, totalCount);
 
-  if (!counts || total === 0) return null;
+  if (terminal || !counts || totalCount === 0) return null;
 
-  const share = (n: number) => `${(n / total) * 100}%`;
+  const share = (n: number) => `${(n / totalCount) * 100}%`;
   const summary = t(($) => $.board.task_activity_summary, {
     running: counts.running,
     queued: counts.queued,
